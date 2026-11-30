@@ -40,10 +40,13 @@
     {
         <form asp-action="Index" method="get" class="products-toolbar products-filters" role="search">
             <div class="products-search">
-                <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
-                <label for="product-search" class="visually-hidden">Search products</label>
-                <input id="product-search" name="search" value="@Model.Search" maxlength="@CatalogLimits.SearchMaxLength"
-                       class="form-control" type="search" placeholder="Search products…" autocomplete="off" />
+                <div class="products-search__field">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+                    <label for="product-search" class="visually-hidden">Search products</label>
+                    <input id="product-search" name="search" value="@Model.Search" maxlength="@CatalogLimits.SearchMaxLength"
+                           class="form-control" type="search" placeholder="Search products…" autocomplete="off" />
+                </div>
+                <button type="submit" class="action-button action-button--secondary products-search__submit">Search</button>
             </div>
             <div class="products-filter products-filter--category">
                 <label for="product-category" class="visually-hidden">Filter by category</label>
@@ -84,7 +87,6 @@
                     <option value="price-desc" selected="@(Model.Sort == "price-desc")">Price: high to low</option>
                 </select>
             </div>
-            <button type="submit" class="action-button action-button--secondary">Apply</button>
         </form>
         @if (Model.Products.Count == 0)
         {
