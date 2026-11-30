@@ -20,6 +20,7 @@ namespace AMZN.Extensions
         public const string RegistrationPolicy = "Registration";
         public const string RefreshPolicy = "Refresh";
         public const string AccountApiPolicy = "Auth";
+        public const string DatabaseStatusPolicy = "DatabaseStatus";
 
         public static IServiceCollection AddAmznRateLimiting(this IServiceCollection services)
         {
@@ -80,6 +81,13 @@ namespace AMZN.Extensions
 
                 AddAccountPolicy(options, ImageUploadsPolicy, 10);
                 AddAccountPolicy(options, CatalogWritesPolicy, 10);
+
+                // Одна проверка БД общая для всех посетителей, но число ожидающих HTTP-запросов ограничено.
+                options.AddConcurrencyLimiter(DatabaseStatusPolicy, limiter =>
+                {
+                    limiter.PermitLimit = 32;
+                    limiter.QueueLimit = 0;
+                });
 
                 options.AddPolicy(AccountApiPolicy, context =>
                 {

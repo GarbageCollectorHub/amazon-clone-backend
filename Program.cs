@@ -137,6 +137,7 @@ builder.Services.AddScoped<ProductQuestionService>();
 
 builder.Services.AddScoped<IHomeRepository, HomeRepository>();
 builder.Services.AddScoped<HomeService>();
+builder.Services.AddSingleton<DatabaseReadinessService>();
 
 builder.Services.AddScoped<AdminUserService>();
 builder.Services.AddScoped<AdminCategoryService>();
