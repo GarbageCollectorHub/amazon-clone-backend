@@ -387,6 +387,9 @@
     .guest-dashboard .admin-topbar {
         align-items: center;
     }
+    .guest-dashboard .topbar-account {
+        flex-basis: auto;
+    }
     .dashboard-guest-access__actions {
         gap: 8px;
         margin-top: 20px;

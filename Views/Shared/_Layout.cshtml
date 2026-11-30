@@ -129,25 +129,25 @@
                     <svg class="icon icon--small theme-icon-light" aria-hidden="true"><use href="#i-sun" /></svg>
                     <span class="theme-label">Dark theme</span>
                 </button>
-                @if (!isGuestDashboard)
-                {
-                    <div class="topbar-account">
-                        @if (isAuthorized)
+                <div class="topbar-account">
+                    @if (isAuthorized)
+                    {
+                        <form asp-controller="Admin" asp-action="Logout" method="post">
+                            <button type="submit" class="topbar-button" title="@userName">
+                                <span class="account-avatar" aria-hidden="true">@firstLetter</span>
+                                Sign out
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button type="button" class="topbar-button" data-bs-toggle="modal" data-bs-target="#authModal">Sign in</button>
+                        @if (!isGuestDashboard)
                         {
-                            <form asp-controller="Admin" asp-action="Logout" method="post">
-                                <button type="submit" class="topbar-button" title="@userName">
-                                    <span class="account-avatar" aria-hidden="true">@firstLetter</span>
-                                    Sign out
-                                </button>
-                            </form>
-                        }
-                        else
-                        {
-                            <button type="button" class="topbar-button" data-bs-toggle="modal" data-bs-target="#authModal">Sign in</button>
                             <a class="action-button action-button--secondary topbar-register" asp-controller="Admin" asp-action="SignUp">Register</a>
                         }
-                    </div>
-                }
+                    }
+                </div>
             </nav>
         </header>
         <div class="admin-workspace">
