@@ -1,3 +1,5 @@
+﻿# Проверяет лимит запросов к API входа после деплоя на Azure: у каждого публичного IP свой лимит,
+# а подмена X-Forwarded-For не позволяет его сбросить.
 param(
     [Parameter(Mandatory = $true)]
     [uri]$BaseUri,
