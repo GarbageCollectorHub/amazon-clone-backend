@@ -3,6 +3,7 @@ using AMZN.Models.Product;
 using AMZN.Repositories.Brands;
 using AMZN.Repositories.Categories;
 using AMZN.Repositories.Products;
+using AMZN.Repositories.Products.Queries;
 using AMZN.Services.Storage.Cloud;
 using AMZN.Shared.Limits;
 
@@ -129,19 +130,35 @@ namespace AMZN.Services.Admin
 
 
         public async Task<MyProductsListViewModel> BuildMyProductsListVmAsync(
-            Guid sellerId, string? search, string? sort, int page, CancellationToken ct)
+            Guid sellerId, string? search, string? sort, Guid? categoryId, Guid? brandId,
+            SellerStockFilter stock, int page, CancellationToken ct)
         {
             const int pageSize = 20;
             search = search?.Trim() ?? "";
             if (search.Length > CatalogLimits.SearchMaxLength)
                 search = search[..CatalogLimits.SearchMaxLength];
             sort = sort is "oldest" or "title" or "price-asc" or "price-desc" ? sort : "newest";
-            var sellerProducts = await _products.GetSellerProductsAsync(sellerId, search, sort, page, pageSize, ct);
-
-            return new MyProductsListViewModel
+            if (stock is not (SellerStockFilter.Low or SellerStockFilter.Out))
+                stock = SellerStockFilter.All;
+            var filters = new SellerProductsQuery
             {
                 Search = search,
                 Sort = sort,
+                CategoryId = categoryId,
+                BrandId = brandId,
+                Stock = stock,
+                Page = page,
+                PageSize = pageSize
+            };
+            var sellerProducts = await _products.GetSellerProductsAsync(sellerId, filters, ct);
+
+            var model = new MyProductsListViewModel
+            {
+                Search = search,
+                Sort = sort,
+                CategoryId = categoryId,
+                BrandId = brandId,
+                Stock = stock,
                 Page = sellerProducts.Page,
                 TotalPages = sellerProducts.TotalPages,
                 TotalItems = sellerProducts.TotalItems,
@@ -151,6 +168,7 @@ namespace AMZN.Services.Admin
                     {
                         Id = product.Id,
                         Title = product.Title,
+                        CategoryName = product.CategoryName,
                         CurrentPrice = product.CurrentPrice,
                         StockQuantity = product.StockQuantity,
                         PrimaryImageUrl = product.PrimaryImageUrl,
@@ -158,6 +176,14 @@ namespace AMZN.Services.Admin
                     };
                 }).ToList()
             };
+
+            if (model.TotalItems > 0 || model.HasFilters)
+            {
+                model.Categories = await _products.GetSellerCategoriesAsync(sellerId, ct);
+                model.Brands = await _products.GetSellerBrandsAsync(sellerId, ct);
+            }
+
+            return model;
         }
 
 

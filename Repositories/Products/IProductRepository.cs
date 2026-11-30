@@ -24,7 +24,9 @@ namespace AMZN.Repositories.Products
         Task<bool> TitleExistsAsync(string title);
 
         // MyProduct View
-        Task<PagedResult<Product>> GetSellerProductsAsync(Guid sellerId, string search, string sort, int page, int pageSize, CancellationToken ct);
+        Task<PagedResult<SellerProductRow>> GetSellerProductsAsync(Guid sellerId, SellerProductsQuery filters, CancellationToken ct);
+        Task<List<SellerProductFilterOption>> GetSellerCategoriesAsync(Guid sellerId, CancellationToken ct);
+        Task<List<SellerProductFilterOption>> GetSellerBrandsAsync(Guid sellerId, CancellationToken ct);
         void RemoveProductImages(IEnumerable<ProductImage> productImages);
         void AddProductImages(IEnumerable<ProductImage> productImages);
 

@@ -13,6 +13,7 @@ using AMZN.Services.Admin;
 using AMZN.Services.Carts;
 using AMZN.Services.Orders;
 using AMZN.Shared.Exceptions;
+using AMZN.Shared.Limits;
 using AMZN.Shared.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -43,17 +44,88 @@ public class SqlQueryWorkflowTests
                 Assert.Equal(expected, first.Concat(second).Select(GetProductId));
             }
 
-            var sellerPage = await repository.GetSellerProductsAsync(seller.Id, "Tablet", "price-desc", 2, 20, default);
+            var sellerPage = await repository.GetSellerProductsAsync(seller.Id,
+                new SellerProductsQuery { Search = "Tablet", Sort = "price-desc", Page = 2, PageSize = 20 }, default);
             Assert.Equal(products.Count, sellerPage.TotalItems);
             Assert.Equal(2, sellerPage.Page);
             Assert.Equal(products.Count - 20, sellerPage.Items.Count);
-            Assert.Empty((await repository.GetSellerProductsAsync(seller.Id, "missing", "newest", 1, 20, default)).Items);
+            Assert.Empty((await repository.GetSellerProductsAsync(seller.Id,
+                new SellerProductsQuery { Search = "missing", PageSize = 20 }, default)).Items);
         });
 
         static Guid GetProductId(Product product)
         {
             return product.Id;
         }
+    }
+
+    // В списке продавца поиск, категория, бренд и остаток применяются до подсчёта и разбивки на страницы.
+    // Нулевой остаток не считается низким, а чужие товары не видны ни в списке, ни в вариантах фильтров.
+    [LocalDbFact]
+    public Task SellerProducts_CombinesFiltersBeforePagingAndKeepsOtherSellersOut()
+    {
+        return WithDatabaseAsync(async (db, seller, products) =>
+        {
+            var category = new Category { Name = "Accessories", Description = "", ImageUrl = "/accessories.png" };
+            var brand = new Brand { Name = "Accessories brand" };
+            var otherSeller = new User { FirstName = "Other", LastName = "Seller", Email = "other@example.test", PasswordHash = "unused" };
+            var foreignCategory = new Category { Name = "Foreign category", Description = "", ImageUrl = "/foreign.png" };
+            var foreignBrand = new Brand { Name = "Foreign brand" };
+            db.AddRange(category, brand, otherSeller, foreignCategory, foreignBrand);
+
+            for (int index = 0; index < 7; index++)
+            {
+                Product row = (await db.Products.FindAsync(products[index].Id))!;
+                row.Title = index == 5 ? "Headphones" : $"Selected {index}";
+                row.StockQuantity = index switch
+                {
+                    0 => 1,
+                    2 => 0,
+                    6 => ProductLimits.LowStockThreshold + 1,
+                    _ => ProductLimits.LowStockThreshold
+                };
+                if (index == 3)
+                    row.Brand = brand;
+                if (index == 4)
+                    row.Category = category;
+            }
+
+            db.Products.Add(new Product
+            {
+                Seller = otherSeller, CategoryId = products[0].CategoryId, BrandId = products[0].BrandId,
+                Title = "Selected other seller", CurrentPrice = 100m, StockQuantity = 1, PrimaryImageUrl = "/tablet.png"
+            });
+            db.Products.Add(new Product
+            {
+                Seller = otherSeller, Category = foreignCategory, Brand = foreignBrand,
+                Title = "Other seller only", CurrentPrice = 100m, StockQuantity = 1, PrimaryImageUrl = "/tablet.png"
+            });
+            await db.SaveChangesAsync();
+            db.ChangeTracker.Clear();
+
+            var repository = new ProductRepository(db);
+            var low = await repository.GetSellerProductsAsync(seller.Id, new SellerProductsQuery
+            {
+                Search = "Selected", CategoryId = products[0].CategoryId, BrandId = products[0].BrandId,
+                Stock = SellerStockFilter.Low, Sort = "title", Page = 2, PageSize = 1
+            }, default);
+            Assert.Equal(2, low.TotalItems);
+            Assert.Equal(2, low.Page);
+            var lowProduct = Assert.Single(low.Items);
+            Assert.Equal(products[1].Id, lowProduct.Id);
+            Assert.Equal("Tablets", lowProduct.CategoryName);
+
+            var emptyStock = await repository.GetSellerProductsAsync(seller.Id,
+                new SellerProductsQuery { Stock = SellerStockFilter.Out, PageSize = 20 }, default);
+            Assert.Equal(products[2].Id, Assert.Single(emptyStock.Items).Id);
+
+            var categoryOptions = await repository.GetSellerCategoriesAsync(seller.Id, default);
+            var brandOptions = await repository.GetSellerBrandsAsync(seller.Id, default);
+            Assert.Collection(categoryOptions,
+                option => Assert.Equal(category.Id, option.Id), option => Assert.Equal(products[0].CategoryId, option.Id));
+            Assert.Collection(brandOptions,
+                option => Assert.Equal(brand.Id, option.Id), option => Assert.Equal(products[0].BrandId, option.Id));
+        });
     }
 
     // Корзина становится черновиком заказа и затем обновляется. Если одного товара не хватает,

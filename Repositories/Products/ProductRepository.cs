@@ -1,9 +1,11 @@
 ﻿using AMZN.Data;
 using AMZN.Data.Entities;
 using AMZN.DTOs.Common;
+using AMZN.DTOs.Products;
 using AMZN.DTOs.Products.Reviews;
 using AMZN.Repositories.Products.Queries;
 using AMZN.Shared.Helpers.Search;
+using AMZN.Shared.Limits;
 using Microsoft.EntityFrameworkCore;
 
 namespace AMZN.Repositories.Products
@@ -82,23 +84,31 @@ namespace AMZN.Repositories.Products
         }
 
         // MyProduct View
-        public async Task<PagedResult<Product>> GetSellerProductsAsync(
-            Guid sellerId, string search, string sort, int page, int pageSize, CancellationToken ct)
+        public async Task<PagedResult<SellerProductRow>> GetSellerProductsAsync(
+            Guid sellerId, SellerProductsQuery filters, CancellationToken ct)
         {
             var query = _db.Products.AsNoTracking().Where(p => p.SellerId == sellerId);
-            if (search.Length > 0)
-                query = query.Where(p => p.Title.Contains(search));
+            if (filters.Search.Length > 0)
+                query = query.Where(p => p.Title.Contains(filters.Search));
+            if (filters.CategoryId is Guid categoryId)
+                query = query.Where(p => p.CategoryId == categoryId);
+            if (filters.BrandId is Guid brandId)
+                query = query.Where(p => p.BrandId == brandId);
+            if (filters.Stock == SellerStockFilter.Low)
+                query = query.Where(p => p.StockQuantity > ProductLimits.StockMin && p.StockQuantity <= ProductLimits.LowStockThreshold);
+            if (filters.Stock == SellerStockFilter.Out)
+                query = query.Where(p => p.StockQuantity == ProductLimits.StockMin);
 
-            var result = new PagedResult<Product>
+            var result = new PagedResult<SellerProductRow>
             {
-                PageSize = pageSize,
+                PageSize = filters.PageSize,
                 TotalItems = await query.CountAsync(ct)
             };
-            result.Page = Math.Clamp(page, 1, Math.Max(1, result.TotalPages));
+            result.Page = Math.Clamp(filters.Page, 1, Math.Max(1, result.TotalPages));
             if (result.TotalItems == 0)
                 return result;
 
-            var sorted = sort switch
+            var sorted = filters.Sort switch
             {
                 "oldest" => query.OrderBy(p => p.CreatedAt),
                 "title" => query.OrderBy(p => p.Title),
@@ -107,10 +117,30 @@ namespace AMZN.Repositories.Products
                 _ => query.OrderByDescending(p => p.CreatedAt)
             };
             result.Items = await sorted.ThenBy(p => p.Id)
-                .Skip((result.Page - 1) * pageSize)
-                .Take(pageSize)
+                .Skip((result.Page - 1) * filters.PageSize)
+                .Take(filters.PageSize)
+                .Select(p => new SellerProductRow(p.Id, p.Title, p.Category.Name, p.CurrentPrice,
+                    p.StockQuantity, p.PrimaryImageUrl, p.CreatedAt))
                 .ToListAsync(ct);
             return result;
+        }
+
+        public Task<List<SellerProductFilterOption>> GetSellerCategoriesAsync(Guid sellerId, CancellationToken ct)
+        {
+            return _db.Categories.AsNoTracking()
+                .Where(category => category.Products.Any(product => product.SellerId == sellerId))
+                .OrderBy(category => category.Name).ThenBy(category => category.Id)
+                .Select(category => new SellerProductFilterOption(category.Id, category.Name))
+                .ToListAsync(ct);
+        }
+
+        public Task<List<SellerProductFilterOption>> GetSellerBrandsAsync(Guid sellerId, CancellationToken ct)
+        {
+            return _db.Brands.AsNoTracking()
+                .Where(brand => brand.Products.Any(product => product.SellerId == sellerId))
+                .OrderBy(brand => brand.Name).ThenBy(brand => brand.Id)
+                .Select(brand => new SellerProductFilterOption(brand.Id, brand.Name))
+                .ToListAsync(ct);
         }
 
         public void RemoveProductImages(IEnumerable<ProductImage> productImages)

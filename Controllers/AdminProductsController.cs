@@ -1,5 +1,6 @@
 ﻿using AMZN.Extensions;
 using AMZN.Models.Product;
+using AMZN.Repositories.Products.Queries;
 using AMZN.Services.Admin;
 using AMZN.Shared.Limits;
 using Microsoft.AspNetCore.Authorization;
@@ -22,14 +23,15 @@ namespace AMZN.Controllers
 
         [HttpGet("")]
         [Authorize]
-        public async Task<IActionResult> Index(string? search, string? sort, int page, CancellationToken ct)
+        public async Task<IActionResult> Index(string? search, string? sort, Guid? categoryId, Guid? brandId,
+            SellerStockFilter stock, int page, CancellationToken ct)
         {
             Guid? sellerId = User.GetUserIdOrNull();
             if (sellerId == null)
                 return Forbid();
 
             MyProductsListViewModel vm = await _adminProductService.BuildMyProductsListVmAsync(
-                sellerId.Value, search, sort, page, ct);
+                sellerId.Value, search, sort, categoryId, brandId, stock, page, ct);
             return View(vm);
         }
 
