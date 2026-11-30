@@ -4,25 +4,33 @@
 
 The MVC interface supports catalog management on desktop and mobile screens. These screenshots use a local demo catalog and show both light and dark themes.
 
-**Browse the interface:** [Dashboard](#dashboard) · [Product listings](#product-listings) · [Product editor](#product-editor)
+**Browse the interface:** [Guest dashboard](#guest-dashboard) · [Dashboard](#dashboard) · [Product listings](#product-listings) · [Product editor](#product-editor)
 
 **Explore scenarios:** [Image previews](#image-previews) · [Form validation](#form-validation) · [Delete confirmation](#delete-confirmation) · [Empty search](#empty-search) · [Mobile layouts](#mobile-layouts)
 
 Click any screenshot to open the original image at full size.
 
+## Guest dashboard
+
+Sign in or create an account to manage products. System status shows whether the database is ready, and Open Swagger opens the API documentation.
+
+<a href="images/admin-guest-dashboard.png"><img src="images/admin-guest-dashboard.png" alt="Guest dashboard with sign-in and registration, product shortcuts, and the database marked Ready" width="1000"></a>
+
+[Open full-size guest dashboard](images/admin-guest-dashboard.png)
+
 ## Dashboard
 
-Use the sidebar to open products, brands, categories and promotions. Theme and account controls are in the top bar.
+After sign-in, sellers can see their product count and what needs restocking. Admins also see counts for brands, categories and promotions.
 
-<a href="images/admin-dashboard-dark.png"><img src="images/admin-dashboard-dark.png" alt="Dark management dashboard with sidebar navigation, catalog tools and account controls" width="1000"></a>
+<a href="images/admin-dashboard-dark.png"><img src="images/admin-dashboard-dark.png" alt="Signed-in admin dashboard with catalog counts, low-stock products and Restock actions" width="1000"></a>
 
 [Open full-size dashboard](images/admin-dashboard-dark.png)
 
 ## Product listings
 
-Sellers can see their products, prices and stock levels. Search and sort apply to all their products, with 20 results per page.
+Sellers can search by title and filter by category, brand or stock. Filters and sorting apply when selected; title search runs when you click Search or press Enter. Each page shows up to 20 products. Restock opens the product editor at the stock field.
 
-<a href="images/admin-products.png"><img src="images/admin-products.png" alt="Light product listings page with search, sorting, stock indicators and edit actions" width="1000"></a>
+<a href="images/admin-products.png"><img src="images/admin-products.png" alt="Light My products page with grouped search and stock controls, categories, prices and Restock actions" width="1000"></a>
 
 [Open full-size product listings](images/admin-products.png)
 
@@ -38,15 +46,15 @@ The editor groups product details and gallery images on the left, with pricing, 
 
 A new image appears in the gallery before saving. Existing images can be reordered or removed from the form. The primary image has its own preview and a button to replace it.
 
-<a href="images/admin-gallery-preview.png"><img src="images/admin-gallery-preview.png" alt="Gallery editing with two existing images and a newly selected Xiaomi Pad image" width="1000"></a>
+<a href="images/admin-gallery-preview.png"><img src="images/admin-gallery-preview.png" alt="Gallery editing with two existing iPad Mini photos and one newly selected photo" width="1000"></a>
 
 [Open full-size image preview](images/admin-gallery-preview.png)
 
 ## Form validation
 
-If required fields are empty or values are invalid, the form shows messages next to those fields. This example shows a missing title, category and brand, plus an invalid price.
+The form shows errors next to the fields that need to be fixed. In this example, price and stock must be zero or more.
 
-<a href="images/admin-form-validation.png"><img src="images/admin-form-validation.png" alt="Create product form with required-field and price validation errors" width="1000"></a>
+<a href="images/admin-form-validation.png"><img src="images/admin-form-validation.png" alt="Create product form with inline errors for a negative price and stock quantity" width="1000"></a>
 
 [Open full-size validation example](images/admin-form-validation.png)
 
@@ -54,21 +62,21 @@ If required fields are empty or values are invalid, the form shows messages next
 
 The dialog shows the product name and warns that deletion is permanent. The user can cancel without changing the catalog.
 
-<a href="images/admin-delete-confirmation.png"><img src="images/admin-delete-confirmation.png" alt="Confirmation dialog asking whether to permanently delete Xiaomi Pad 6" width="1000"></a>
+<a href="images/admin-delete-confirmation.png"><img src="images/admin-delete-confirmation.png" alt="Confirmation dialog asking whether to permanently delete iPad Mini 2021 Starlight" width="1000"></a>
 
 [Open full-size confirmation dialog](images/admin-delete-confirmation.png)
 
 ## Empty search
 
-If no products match the search, the page shows a message and a Clear search button. Search and sort controls stay visible.
+If no products match, Clear filters resets the search and filters. The toolbar stays visible so you can also change just one filter.
 
-<a href="images/admin-search-empty.png"><img src="images/admin-search-empty.png" alt="No matching products state with a Clear search button" width="1000"></a>
+<a href="images/admin-search-empty.png"><img src="images/admin-search-empty.png" alt="No matching products with the filter toolbar and a Clear filters button" width="1000"></a>
 
 [Open full-size empty search state](images/admin-search-empty.png)
 
 ## Mobile layouts
 
-On mobile screens, a menu button opens the navigation drawer. Search and sort controls appear one below the other. Users can swipe the product table to see prices, stock and actions.
+On mobile, search and filters wrap onto shorter rows. Swipe the product table to see prices, stock and actions. The navigation drawer groups links under Store and Admin.
 
 <table>
   <tr>
@@ -77,11 +85,11 @@ On mobile screens, a menu button opens the navigation drawer. Search and sort co
   </tr>
   <tr>
     <td align="center" valign="top">
-      <a href="images/admin-mobile-catalog.png"><img src="images/admin-mobile-catalog.png" alt="Mobile product catalog with search and sort controls above the product table" width="280"></a><br>
+      <a href="images/admin-mobile-catalog.png"><img src="images/admin-mobile-catalog.png" alt="Mobile My products with the search field, stock selector and product photos" width="280"></a><br>
       <a href="images/admin-mobile-catalog.png">Open full-size mobile catalog</a>
     </td>
     <td align="center" valign="top">
-      <a href="images/admin-mobile-navigation.png"><img src="images/admin-mobile-navigation.png" alt="Mobile navigation drawer with the active My products page" width="280"></a><br>
+      <a href="images/admin-mobile-navigation.png"><img src="images/admin-mobile-navigation.png" alt="Mobile navigation drawer with Store and Admin groups and My products selected" width="280"></a><br>
       <a href="images/admin-mobile-navigation.png">Open full-size navigation drawer</a>
     </td>
   </tr>
@@ -91,4 +99,4 @@ On mobile screens, a menu button opens the navigation drawer. Search and sort co
 
 [Back to the project README](../README.md) · [Back to gallery navigation](#admin-ui-gallery)
 
-Sample product data and images: [DummyJSON](https://dummyjson.com/docs/products). Xiaomi Pad 6 images: [Xiaomi](https://www.mi.com/global/product/xiaomi-pad-6/).
+Sample product data and images: [DummyJSON](https://dummyjson.com/docs/products).

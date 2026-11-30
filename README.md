@@ -1,8 +1,8 @@
 # AMZN
 
-E-commerce API and Management Portal
+E-commerce marketplace backend
 
-An Amazon-inspired e-commerce backend built with ASP.NET Core, Entity Framework Core and SQL Server. It includes a REST API for a React storefront and a responsive MVC interface for managing the catalog.
+An Amazon-inspired marketplace backend built with ASP.NET Core, Entity Framework Core and SQL Server. It provides a REST API for a React storefront and a responsive MVC panel for sellers and admins.
 
 The project was built by a team of three frontend and two backend developers using a shared Figma design. This repository contains the backend and MVC management interface. The React storefront is in a separate repository.
 
@@ -12,7 +12,7 @@ The project was built by a team of three frontend and two backend developers usi
 
 The backend is hosted on Azure App Service with Azure SQL Database and Azure Blob Storage. The live demo includes the REST API and MVC admin panel. The React storefront is not hosted at this address.
 
-If no one has used the demo for a while, the site may take longer to open. The first action that uses the database (for example, signing in) may be slow. The database can take about 30 seconds to wake up. If the action fails, wait a moment and try again. Use test data when trying the demo.
+If no one has used the demo for a while, it may take longer to open. The dashboard connects to the database in the background and shows its progress under **System status**. If the database is not ready, wait a little and try again. Use test data when trying the demo.
 
 ## My role
 
@@ -21,6 +21,64 @@ I worked on the core backend in the original team project and continued maintain
 I also built the MVC product editor and integrated Azure Blob Storage for product images. Later, I improved database queries, shared validation rules and upload safeguards, and added automated tests.
 
 ## Project preview
+
+### MVC admin panel (this repository)
+
+The Razor MVC panel is part of the backend. Sellers can manage their own listings; admins can also manage brands, categories and promotions.
+
+#### Management dashboard
+
+<a href="docs/images/admin-dashboard-dark.png"><img src="docs/images/admin-dashboard-dark.png" alt="MVC dashboard with catalog counts, products that need restocking, and an Add product button" width="900"></a>
+
+[Open full-size dashboard](docs/images/admin-dashboard-dark.png) · [See the guest dashboard and database status](docs/admin-ui.md#guest-dashboard)
+
+<table>
+  <tr>
+    <th width="50%">My products</th>
+    <th width="50%">Product editor</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <a href="docs/images/admin-products.png"><img src="docs/images/admin-products.png" alt="My products with a search field, category and brand filters, a stock selector, and Edit and Restock actions" width="420"></a><br>
+      Search and filter your listings, then jump straight to the stock field with Restock.<br>
+      <a href="docs/images/admin-products.png">Open full-size screenshot</a>
+    </td>
+    <td valign="top">
+      <a href="docs/images/admin-product-edit.png"><img src="docs/images/admin-product-edit.png" alt="Product editor with price and stock fields, a primary image and a gallery of product photos" width="420"></a><br>
+      Edit product details, pricing, stock and images.<br>
+      <a href="docs/images/admin-product-edit.png">Open full-size screenshot</a>
+    </td>
+  </tr>
+</table>
+
+### Admin UI scenarios
+
+<table>
+  <tr>
+    <th width="33%">Form validation</th>
+    <th width="33%">Image previews</th>
+    <th width="33%">Mobile layout</th>
+  </tr>
+  <tr>
+    <td valign="top" align="center">
+      <a href="docs/admin-ui.md#form-validation"><img src="docs/images/admin-form-validation.png" alt="Product form with inline validation messages" width="260"></a><br>
+      <a href="docs/admin-ui.md#form-validation">View validation scenario</a>
+    </td>
+    <td valign="top" align="center">
+      <a href="docs/admin-ui.md#image-previews"><img src="docs/images/admin-gallery-preview.png" alt="Product editor with an image preview before saving" width="260"></a><br>
+      <a href="docs/admin-ui.md#image-previews">View gallery editing</a>
+    </td>
+    <td valign="top" align="center">
+      <a href="docs/admin-ui.md#mobile-layouts"><img src="docs/images/admin-mobile-catalog.png" alt="Mobile My products page with its search and stock controls" width="110"></a><br>
+      <a href="docs/admin-ui.md#mobile-layouts">View mobile layouts</a>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center">
+      <strong><a href="docs/admin-ui.md">Browse the full admin UI gallery</a></strong>
+    </td>
+  </tr>
+</table>
 
 ### React storefront (client application)
 
@@ -89,67 +147,6 @@ Click any preview to open the full-size screenshot.
   </tr>
 </table>
 
-### MVC admin panel (this repository)
-
-The management interface is part of the ASP.NET Core backend. It uses Razor views for catalog management and supports light and dark themes.
-
-<table>
-  <tr>
-    <th width="33%">Management dashboard</th>
-    <th width="33%">Product listings</th>
-    <th width="33%">Product editor</th>
-  </tr>
-  <tr>
-    <td valign="top">
-      <a href="docs/images/admin-dashboard-dark.png"><img src="docs/images/admin-dashboard-dark.png" alt="MVC management dashboard in dark mode" width="280"></a><br>
-      Catalog tools and management pages.<br>
-      <a href="docs/images/admin-dashboard-dark.png">Open full-size screenshot</a>
-    </td>
-    <td valign="top">
-      <a href="docs/images/admin-products.png"><img src="docs/images/admin-products.png" alt="MVC product listings with search, sorting, prices and stock levels in light mode" width="280"></a><br>
-      Search and sort the seller's catalog.<br>
-      <a href="docs/images/admin-products.png">Open full-size screenshot</a>
-    </td>
-    <td valign="top">
-      <a href="docs/images/admin-product-edit.png"><img src="docs/images/admin-product-edit.png" alt="MVC product editor in dark mode with pricing, stock and a gallery of distinct product images" width="280"></a><br>
-      Edit product details, pricing and image galleries.<br>
-      <a href="docs/images/admin-product-edit.png">Open full-size screenshot</a>
-    </td>
-  </tr>
-</table>
-
-### Admin UI scenarios
-
-See form errors, image previews and mobile layouts. Click a preview to open that section in the gallery.
-
-<table>
-  <tr>
-    <th width="33%">Form validation</th>
-    <th width="33%">Image previews</th>
-    <th width="33%">Mobile layout</th>
-  </tr>
-  <tr>
-    <td valign="top" align="center">
-      <a href="docs/admin-ui.md#form-validation"><img src="docs/images/admin-form-validation.png" alt="Product form with inline validation messages" width="260"></a><br>
-      <a href="docs/admin-ui.md#form-validation">View validation scenario</a>
-    </td>
-    <td valign="top" align="center">
-      <a href="docs/admin-ui.md#image-previews"><img src="docs/images/admin-gallery-preview.png" alt="Product editor with a newly selected gallery image" width="260"></a><br>
-      <a href="docs/admin-ui.md#image-previews">View gallery editing</a>
-    </td>
-    <td valign="top" align="center">
-      <a href="docs/admin-ui.md#mobile-layouts"><img src="docs/images/admin-mobile-catalog.png" alt="Product listings on a mobile screen" width="106"></a><br>
-      <a href="docs/admin-ui.md#mobile-layouts">View mobile layouts</a>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="3" align="center">
-      <strong><a href="docs/admin-ui.md">Browse the full admin UI gallery</a></strong><br>
-      9 screenshots of the dashboard, catalog, editor, form errors, delete confirmation and mobile navigation.
-    </td>
-  </tr>
-</table>
-
 ## Tech stack
 
 - C# / .NET 9
@@ -173,8 +170,8 @@ See form errors, image previews and mobile layouts. Click a preview to open that
 
 ### MVC management interface
 
-- A responsive dashboard and navigation for desktop and mobile screens.
-- Product listings for the signed-in seller, with search and sorting by title, price or creation date.
+- A dashboard with catalog counts and a list of products that need restocking.
+- Seller listings with title search, category, brand and stock filters, and sorting by title, price or date. Restock opens the editor at the stock field.
 - Product creation and editing with category, brand, pricing and stock fields, plus client-side and server-side validation.
 - Image previews and drag-and-drop gallery uploads. Existing gallery images can be reordered or removed before saving.
 - Product deletion confirmation and helpful empty search states.
