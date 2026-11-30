@@ -1,0 +1,72 @@
+@{
+    bool isAdmin = User.IsInRole("Admin");
+    string editProductUrl = Url.Action("Edit", "AdminProducts", new { id = Guid.Empty }) ?? "";
+}
+<div class="dashboard-overview" data-summary-url="@Url.Action("Summary", "AdminDashboard")" data-edit-url="@editProductUrl">
+    <header class="management-page__header dashboard-overview__header">
+        <h1 class="management-page__title">Welcome back</h1>
+        <a asp-controller="AdminProducts" asp-action="Create" class="action-button action-button--primary">
+            <svg class="icon icon--small" aria-hidden="true"><use href="#i-plus" /></svg>
+            Add product
+        </a>
+    </header>
+
+    <section aria-labelledby="dashboard-store-title">
+        <h2 id="dashboard-store-title" class="dashboard-store-title">Store</h2>
+        <div class="dashboard-metrics@(isAdmin ? " dashboard-metrics--admin" : "")">
+            <a class="dashboard-metric" asp-controller="AdminProducts" asp-action="Index">
+                <span class="dashboard-metric__title">My products</span>
+                <strong class="dashboard-metric__value" data-metric="productCount">—</strong>
+                <small class="dashboard-metric__note" data-restock-count hidden></small>
+            </a>
+            @if (isAdmin)
+            {
+                <a class="dashboard-metric" asp-controller="AdminBrands" asp-action="Index">
+                    <span class="dashboard-metric__title">Brands</span>
+                    <strong class="dashboard-metric__value" data-metric="brandCount">—</strong>
+                </a>
+                <a class="dashboard-metric" asp-controller="Admin" asp-action="Category">
+                    <span class="dashboard-metric__title">Categories</span>
+                    <strong class="dashboard-metric__value" data-metric="categoryCount">—</strong>
+                </a>
+                <a class="dashboard-metric" asp-controller="Admin" asp-action="Promotions">
+                    <span class="dashboard-metric__title">Promotions</span>
+                    <strong class="dashboard-metric__value" data-metric="promotionCount">—</strong>
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="dashboard-stock" aria-labelledby="dashboard-stock-title">
+        <header class="dashboard-stock__header">
+            <div>
+                <h2 id="dashboard-stock-title">Needs attention</h2>
+                <p>Products that are low or out of stock.</p>
+            </div>
+            <a asp-controller="AdminProducts" asp-action="Index">View all products</a>
+        </header>
+        <p class="dashboard-stock__message" data-stock-message role="status">Loading products…</p>
+        <button class="action-button action-button--secondary dashboard-stock__retry" type="button" data-summary-retry hidden>Try again</button>
+        <div class="dashboard-stock__table-wrap" data-stock-table role="region" aria-labelledby="dashboard-stock-title" tabindex="0" hidden>
+            <table class="dashboard-stock__table">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">In stock</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" aria-label="Actions"></th>
+                    </tr>
+                </thead>
+                <tbody data-stock-items></tbody>
+            </table>
+        </div>
+        <template data-stock-row>
+            <tr>
+                <th scope="row" data-stock-title></th>
+                <td data-stock-quantity></td>
+                <td><span class="dashboard-stock__badge" data-stock-badge></span></td>
+                <td><a class="action-button action-button--secondary dashboard-stock__action" data-stock-edit>Restock</a></td>
+            </tr>
+        </template>
+    </section>
+</div>

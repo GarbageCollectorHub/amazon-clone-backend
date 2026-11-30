@@ -11,4 +11,5 @@ public static class ProductLimits
     public const string PriceMin = "0";
     public const string PriceMax = "1000000";
     public const int StockMin = 0;
+    public const int LowStockThreshold = 5;
 }
