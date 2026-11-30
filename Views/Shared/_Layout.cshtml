@@ -2,6 +2,7 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     bool isAuthorized = Context.User.Identity?.IsAuthenticated == true;
+    bool isAdmin = User.IsInRole("Admin");
     bool isGuestDashboard = ViewData["GuestDashboard"] is true;
     string? userName = User.FindFirstValue(ClaimTypes.Email);
     string firstLetter = string.IsNullOrWhiteSpace(userName) ? "U" : userName[..1].ToUpperInvariant();
@@ -53,39 +54,47 @@
                         <svg class="icon" aria-hidden="true"><use href="#i-home" /></svg>
                         Dashboard
                     </a>
-                    @if (isGuestDashboard)
+                    <div class="sidebar-group" role="group" aria-labelledby="sidebar-store-title">
+                        <p class="sidebar-group__title" id="sidebar-store-title">Store</p>
+                        @if (isGuestDashboard)
+                        {
+                            <button type="button" class="sidebar-link" id="sidebar-sign-in" aria-haspopup="dialog" aria-controls="authModal">
+                                <svg class="icon" aria-hidden="true"><use href="#i-package" /></svg>
+                                My products
+                            </button>
+                        }
+                        else
+                        {
+                            <a class="sidebar-link@(Active("AdminProducts"))" asp-controller="AdminProducts" asp-action="Index" aria-current="@(controller == "AdminProducts" ? "page" : null)">
+                                <svg class="icon" aria-hidden="true"><use href="#i-box" /></svg>
+                                My products
+                            </a>
+                        }
+                        @if (isAdmin)
+                        {
+                            <a class="sidebar-link@(Active("AdminBrands"))" asp-controller="AdminBrands" asp-action="Index" aria-current="@(controller == "AdminBrands" ? "page" : null)">
+                                <svg class="icon" aria-hidden="true"><use href="#i-tag" /></svg>
+                                Brands
+                            </a>
+                            <a class="sidebar-link@(Active("Admin", "Category"))" asp-controller="Admin" asp-action="Category" aria-current="@(action == "Category" ? "page" : null)">
+                                <svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg>
+                                Categories
+                            </a>
+                            <a class="sidebar-link@(Active("Admin", "Promotions"))" asp-controller="Admin" asp-action="Promotions" aria-current="@(action == "Promotions" ? "page" : null)">
+                                <svg class="icon" aria-hidden="true"><use href="#i-promotion" /></svg>
+                                Promotions
+                            </a>
+                        }
+                    </div>
+                    @if (isAdmin)
                     {
-                        <button type="button" class="sidebar-link" id="sidebar-sign-in" aria-haspopup="dialog" aria-controls="authModal">
-                            <svg class="icon" aria-hidden="true"><use href="#i-package" /></svg>
-                            My products
-                        </button>
-                    }
-                    else
-                    {
-                        <a class="sidebar-link@(Active("AdminProducts"))" asp-controller="AdminProducts" asp-action="Index" aria-current="@(controller == "AdminProducts" ? "page" : null)">
-                            <svg class="icon" aria-hidden="true"><use href="#i-box" /></svg>
-                            My products
-                        </a>
-                    }
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <a class="sidebar-link@(Active("AdminBrands"))" asp-controller="AdminBrands" asp-action="Index" aria-current="@(controller == "AdminBrands" ? "page" : null)">
-                            <svg class="icon" aria-hidden="true"><use href="#i-tag" /></svg>
-                            Brands
-                        </a>
-                        <a class="sidebar-link@(Active("Admin", "Category"))" asp-controller="Admin" asp-action="Category" aria-current="@(action == "Category" ? "page" : null)">
-                            <svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg>
-                            Categories
-                        </a>
-                        <a class="sidebar-link@(Active("Admin", "Promotions"))" asp-controller="Admin" asp-action="Promotions" aria-current="@(action == "Promotions" ? "page" : null)">
-                            <svg class="icon" aria-hidden="true"><use href="#i-promotion" /></svg>
-                            Promotions
-                        </a>
-                        <div class="sidebar-separator" role="separator"></div>
-                        <a class="sidebar-link@(Active("Admin", "SignUp"))" asp-controller="Admin" asp-action="SignUp">
-                            <svg class="icon" aria-hidden="true"><use href="#i-user" /></svg>
-                            Add user
-                        </a>
+                        <div class="sidebar-group" role="group" aria-labelledby="sidebar-admin-title">
+                            <p class="sidebar-group__title" id="sidebar-admin-title">Admin</p>
+                            <a class="sidebar-link@(Active("Admin", "SignUp"))" asp-controller="Admin" asp-action="SignUp" aria-current="@(Active("Admin", "SignUp") != "" ? "page" : null)">
+                                <svg class="icon" aria-hidden="true"><use href="#i-user" /></svg>
+                                Add user
+                            </a>
+                        </div>
                     }
                 </nav>
             </div>

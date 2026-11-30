@@ -6,6 +6,9 @@
     color: var(--ui-text);
     border-right: 1px solid var(--ui-border);
 }
+[data-bs-theme="dark"] .admin-sidebar {
+    background: color-mix(in srgb, var(--ui-bg) 78%, var(--ui-surface)) !important;
+}
 .sidebar-inner {
     display: flex;
     flex-direction: column;
@@ -57,26 +60,44 @@
     justify-content: space-between;
     padding: 4px 20px 24px;
 }
-.sidebar-nav {
+.sidebar-nav, .sidebar-group {
     display: grid;
     gap: 4px;
+}
+.sidebar-group {
+    margin-top: 18px;
+}
+.sidebar-group__title {
+    margin: 0 0 6px;
+    padding-inline: 14px;
+    color: var(--ui-muted);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .14em;
+    text-transform: uppercase;
 }
 .sidebar-link {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     width: 100%;
-    min-height: 52px;
-    padding: 12px 20px;
+    min-height: 44px;
+    padding: 10px 14px;
     border: 0;
-    border-radius: 7px;
+    border-radius: 10px;
     background: transparent;
     color: var(--ui-text);
     text-align: left;
     text-decoration: none;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1.4;
+}
+.sidebar-link .icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    color: var(--ui-muted);
 }
 .sidebar-link:hover {
     background: var(--ui-soft);
@@ -84,20 +105,8 @@
 }
 .sidebar-link.is-active {
     background: var(--ui-selected);
-    color: var(--ui-selected-text);
+    color: var(--ui-text);
     font-weight: 700;
-}
-.sidebar-link.is-active::before {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 5px;
-    border-radius: 7px 0 0 7px;
-    background: var(--ui-accent);
-    content: "";
-}
-.sidebar-separator {
-    border-top: 1px solid var(--ui-border);
-    margin: 20px 0 14px;
 }
 .account-avatar {
     display: grid;
