@@ -1,0 +1,14 @@
+@model AMZN.DTOs.Auth.LoginRequestDto
+
+<form id="auth-modal-form" class="auth-fields" asp-controller="Admin" asp-action="Login" method="post" novalidate>
+    <div>
+        <label class="form-label" for="auth-email">Email</label>
+        <input asp-for="Email" id="auth-email" type="email" class="form-control" autocomplete="username" required />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div>
+        <label class="form-label" for="auth-password">Password</label>
+        <input asp-for="Password" id="auth-password" class="form-control" autocomplete="current-password" required />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+</form>

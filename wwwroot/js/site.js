@@ -3,8 +3,10 @@
 document.addEventListener("submit", e => {
     const form = e.target;
     if (form.id === "auth-modal-form") {
+        if (e.defaultPrevented) return;
         e.preventDefault();
         if (form.getAttribute("aria-busy") === "true") return;
+        if (window.jQuery?.validator && !window.jQuery(form).valid()) return;
 
         const messageEl = document.getElementById("message");
         const submitBtn = document.querySelector('[form="auth-modal-form"][type="submit"]');
@@ -29,7 +31,7 @@ document.addEventListener("submit", e => {
             if (progressEl) progressEl.hidden = false;
         }, 4000);
 
-        fetch("/Admin/Login", {
+        fetch(form.action, {
             method: 'POST',
             body: new FormData(form),
             signal: controller.signal

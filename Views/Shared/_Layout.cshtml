@@ -164,17 +164,7 @@
                         </button>
                     </div>
                     <div class="modal-body">
-                        <form id="auth-modal-form" class="auth-fields">
-                            @Html.AntiForgeryToken()
-                            <div>
-                                <label class="form-label" for="auth-email">Email</label>
-                                <input id="auth-email" name="Email" type="email" class="form-control" autocomplete="username" required />
-                            </div>
-                            <div>
-                                <label class="form-label" for="auth-password">Password</label>
-                                <input id="auth-password" name="Password" type="password" class="form-control" autocomplete="current-password" required />
-                            </div>
-                        </form>
+                        <partial name="_SignInForm" model="new AMZN.DTOs.Auth.LoginRequestDto()" />
                         <p id="auth-progress" class="auth-progress mt-3 mb-0" role="status" hidden>This is taking a little longer. Please wait.</p>
                         <div id="message" class="auth-feedback mt-3" role="alert"></div>
                         <div role="status">
@@ -204,6 +194,7 @@
         </div>
         <partial name="_SuccessToast" model='TempData["Success"] as string' />
         <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <partial name="_ValidationScriptsPartial" />
         <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
         <script src="~/js/site.js" asp-append-version="true"></script>
         <script src="~/js/theme-toggle.js" asp-append-version="true"></script>

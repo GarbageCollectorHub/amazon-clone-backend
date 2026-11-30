@@ -26,7 +26,7 @@
         <div class="alert-box alert-box--danger" role="alert">@Model.ErrorMessage</div>
     }
     <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
-    <form id="edit-product-form" asp-action="Edit" asp-route-id="@Model.ProductId" method="post" enctype="multipart/form-data">
+    <form id="edit-product-form" asp-action="Edit" asp-route-id="@Model.ProductId" method="post" enctype="multipart/form-data" novalidate>
         @Html.AntiForgeryToken()
         <div class="product-form-layout">
             <div class="product-form-main">
@@ -134,7 +134,6 @@
 </div>
 @section Scripts
 {
-    <partial name="_ValidationScriptsPartial" />
     <script src="~/lib/sortablejs/Sortable.min.js" asp-append-version="true"></script>
     <script src="~/js/product-gallery-editor.js" asp-append-version="true"></script>
 }

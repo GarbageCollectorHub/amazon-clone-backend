@@ -27,7 +27,7 @@
         </a>
     </div>
 
-    <form asp-action="Create" method="post">
+    <form asp-action="Create" method="post" novalidate>
         @Html.AntiForgeryToken()
 
         <div asp-validation-summary="All" class="validation-summary"></div>
@@ -54,8 +54,3 @@
     </form>
 
 </div>
-
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}
