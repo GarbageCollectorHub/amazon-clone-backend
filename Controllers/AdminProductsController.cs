@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace AMZN.Controllers
 {
     [Route("Admin/Products")]
+    [AutoValidateAntiforgeryToken]
     public class AdminProductsController : Controller
     {
         private readonly AdminProductService _adminProductService;
@@ -48,7 +49,6 @@ namespace AMZN.Controllers
 
         [HttpPost("Create")]
         [Authorize]
-        [ValidateAntiForgeryToken]
         [EnableRateLimiting(RateLimitingExtensions.ImageUploadsPolicy)]
         [RequestSizeLimit(ImageUploadLimits.MaxRequestBytes)]
         [RequestFormLimits(MultipartBodyLengthLimit = ImageUploadLimits.MaxRequestBytes)]
@@ -105,7 +105,6 @@ namespace AMZN.Controllers
 
         [HttpPost("Edit/{id:guid}")]
         [Authorize]
-        [ValidateAntiForgeryToken]
         [EnableRateLimiting(RateLimitingExtensions.ImageUploadsPolicy)]
         [RequestSizeLimit(ImageUploadLimits.MaxRequestBytes)]
         [RequestFormLimits(MultipartBodyLengthLimit = ImageUploadLimits.MaxRequestBytes)]
@@ -158,7 +157,6 @@ namespace AMZN.Controllers
 
         [HttpPost("Delete/{id:guid}")]
         [Authorize]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
         {
             Guid? sellerId = User.GetUserIdOrNull();

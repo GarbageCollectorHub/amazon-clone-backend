@@ -11,6 +11,7 @@ namespace AMZN.Controllers
 
     [Authorize(Roles = "Admin")]
     [Route("Admin/Brands")]
+    [AutoValidateAntiforgeryToken]
     public class AdminBrandsController : Controller
     {
         private readonly BrandService _brandService;
@@ -34,7 +35,6 @@ namespace AMZN.Controllers
         }
 
         [HttpPost("Create")]
-        [ValidateAntiForgeryToken]
         [EnableRateLimiting(RateLimitingExtensions.CatalogWritesPolicy)]
         public async Task<IActionResult> Create(BrandCreateViewModel vm)
         {
@@ -54,7 +54,6 @@ namespace AMZN.Controllers
         }
 
         [HttpPost("Delete/{id:guid}")]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid id)
         {
             try

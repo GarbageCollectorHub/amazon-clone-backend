@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace AMZN.Controllers;
 
+[AutoValidateAntiforgeryToken]
 public class AdminController : Controller
 {
     private readonly IAuthService _authService;
@@ -39,7 +40,6 @@ public class AdminController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     [EnableRateLimiting(RateLimitingExtensions.RegistrationPolicy)]
     public async Task<IActionResult> Register([Bind(Prefix = "Form")] UserSignUpFormModel form)
     {
@@ -58,7 +58,6 @@ public class AdminController : Controller
 
     [HttpPost]
     [AllowAnonymous]
-    [ValidateAntiForgeryToken]
     [EnableRateLimiting(RateLimitingExtensions.LoginPolicy)]
     public async Task<IActionResult> Login([FromForm] LoginRequestDto? request)
     {
@@ -84,7 +83,6 @@ public class AdminController : Controller
 
     [HttpPost]
     [AllowAnonymous]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         string? refreshToken = Request.Cookies[JwtConfiguration.RefreshTokenCookieName];
@@ -115,7 +113,6 @@ public class AdminController : Controller
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    [ValidateAntiForgeryToken]
     [EnableRateLimiting(RateLimitingExtensions.ImageUploadsPolicy)]
     [RequestSizeLimit(ImageUploadLimits.MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = ImageUploadLimits.MaxRequestBytes)]
@@ -156,7 +153,6 @@ public class AdminController : Controller
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    [ValidateAntiForgeryToken]
     [EnableRateLimiting(RateLimitingExtensions.CatalogWritesPolicy)]
     public async Task<IActionResult> AddPromotion([Bind(Prefix = "Form")] PromotionFormModel form)
     {
