@@ -6,6 +6,31 @@
 
     const database = panel.querySelector("[data-database-state]");
     const retry = panel.querySelector("[data-status-retry]");
+    const databaseHelp = panel.querySelector("[data-database-help]");
+    const helpButton = databaseHelp.querySelector("button");
+
+    function resetTooltipDismissal() {
+        databaseHelp.removeAttribute("data-dismissed");
+    }
+
+    databaseHelp.addEventListener("pointerenter", resetTooltipDismissal);
+    helpButton.addEventListener("focus", resetTooltipDismissal);
+    helpButton.addEventListener("click", (event) => {
+        if (event.pointerType === "touch" || event.pointerType === "pen") {
+            databaseHelp.toggleAttribute("data-touch-open");
+        }
+    });
+    document.addEventListener("pointerdown", (event) => {
+        if (!databaseHelp.contains(event.target)) {
+            databaseHelp.removeAttribute("data-touch-open");
+        }
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            databaseHelp.setAttribute("data-dismissed", "");
+            databaseHelp.removeAttribute("data-touch-open");
+        }
+    });
 
     function showState(state, label) {
         database.dataset.state = state;
@@ -19,7 +44,7 @@
         try {
             const response = await fetch(panel.dataset.statusUrl, { cache: "no-store" });
             if (response.status === 204) {
-                showState("ready", "Ready");
+                showState("ready", "Online");
                 return;
             }
         } catch {

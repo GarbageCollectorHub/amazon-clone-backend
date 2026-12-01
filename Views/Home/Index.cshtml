@@ -39,7 +39,17 @@
                             <dd class="dashboard-status__state" data-state="ready">Online</dd>
                         </div>
                         <div class="dashboard-status__row">
-                            <dt>Database</dt>
+                            <dt class="dashboard-status__database-label">
+                                Database
+                                <span class="dashboard-status__help" data-database-help>
+                                    <button type="button" class="dashboard-status__info" aria-label="About database startup" aria-describedby="database-startup-tooltip">
+                                        <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
+                                    </button>
+                                    <span id="database-startup-tooltip" class="dashboard-status__tooltip" role="tooltip">
+                                        <span class="dashboard-status__tooltip-text">The database may take 30–40 seconds to wake up after being inactive.</span>
+                                    </span>
+                                </span>
+                            </dt>
                             <dd class="dashboard-status__state" data-database-state role="status">Not checked</dd>
                         </div>
                     </dl>

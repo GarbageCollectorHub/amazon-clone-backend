@@ -298,12 +298,14 @@
     margin: 0;
 }
 .dashboard-status__row {
+    --status-row-padding: 5px;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     min-height: 33px;
-    padding: 5px 0;
+    padding: var(--status-row-padding) 0;
     font-size: 14px;
 }
 .dashboard-status__row + .dashboard-status__row {
@@ -312,6 +314,70 @@
 .dashboard-status dt {
     color: var(--ui-muted);
     font-weight: 500;
+}
+.dashboard-status__database-label {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.dashboard-status__help {
+    display: inline-flex;
+}
+.dashboard-status__info {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    cursor: help;
+}
+.dashboard-status__info .icon {
+    width: 14px;
+    height: 14px;
+}
+.dashboard-status__help:hover .dashboard-status__info,
+.dashboard-status__info:focus-visible {
+    color: var(--ui-text);
+}
+.dashboard-status__info:focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 0;
+}
+.dashboard-status__tooltip {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: calc(100% - var(--status-row-padding));
+    inset-inline-start: 0;
+    inline-size: max-content;
+    max-inline-size: min(100%, 16rem);
+    /* Keep the gap hoverable while moving from the icon to the tooltip. */
+    padding-block-end: .375rem;
+    visibility: hidden;
+}
+.dashboard-status__tooltip-text {
+    display: block;
+    padding: .375rem .625rem;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--bs-border-radius-lg);
+    background: var(--ui-soft);
+    box-shadow: var(--bs-box-shadow-sm);
+    color: var(--ui-text);
+    font-size: .8125rem;
+    font-weight: 400;
+    line-height: 1.4;
+}
+.dashboard-status__help:not([data-dismissed]) .dashboard-status__info:focus-visible + .dashboard-status__tooltip,
+.dashboard-status__help[data-touch-open] .dashboard-status__tooltip {
+    visibility: visible;
+}
+@media (hover: hover) {
+    .dashboard-status__help:not([data-dismissed]):hover .dashboard-status__tooltip {
+        visibility: visible;
+    }
 }
 .dashboard-status__state {
     display: inline-flex;
