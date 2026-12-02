@@ -53,14 +53,16 @@
                             <dd class="dashboard-status__state" data-database-state role="status">Not checked</dd>
                         </div>
                     </dl>
-                    <button type="button" class="dashboard-status__retry" data-status-retry hidden>Try again</button>
-                    @if (swaggerEnabled)
-                    {
-                        <a class="action-button action-button--secondary dashboard-swagger" href="@Url.Content("~/swagger")" target="_blank" rel="noopener" aria-label="Open Swagger (opens a new tab)">
-                            Open Swagger
-                            <svg class="icon icon--small" aria-hidden="true"><use href="#i-external" /></svg>
-                        </a>
-                    }
+                    <div class="dashboard-status__actions">
+                        <button type="button" class="dashboard-status__retry" data-status-retry hidden>Try again</button>
+                        @if (swaggerEnabled)
+                        {
+                            <a class="action-button action-button--secondary dashboard-swagger" href="@Url.Content("~/swagger")" target="_blank" rel="noopener" aria-label="Open Swagger (opens a new tab)">
+                                Open Swagger
+                                <svg class="icon icon--small" aria-hidden="true"><use href="#i-external" /></svg>
+                            </a>
+                        }
+                    </div>
                 </section>
             </div>
             <section class="dashboard-guest-products" aria-labelledby="dashboard-products-title">

@@ -1,6 +1,9 @@
 using System.Data.Common;
+using AMZN.Controllers.Api;
 using AMZN.Data;
 using AMZN.Services.Home;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,9 +32,9 @@ public class DatabaseReadinessTests
         var readiness = services.GetRequiredService<DatabaseReadinessService>();
         using var firstVisitorCt = new CancellationTokenSource();
 
-        Task<bool> first = readiness.CheckAsync(firstVisitorCt.Token);
+        var first = readiness.CheckAsync(firstVisitorCt.Token);
         await opening.Task.WaitAsync(WaitTimeout);
-        Task<bool> second = readiness.CheckAsync(CancellationToken.None);
+        var second = readiness.CheckAsync(CancellationToken.None);
         firstVisitorCt.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
@@ -40,11 +43,11 @@ public class DatabaseReadinessTests
         });
         Assert.False(second.IsCompleted);
         connected.SetResult();
-        Assert.True(await second.WaitAsync(WaitTimeout));
+        Assert.True((await second.WaitAsync(WaitTimeout)).IsReady);
         Assert.Equal(1, probe.OpenAttempts);
     }
 
-    // Пока успешная проверка свежая, новые посетители видят Ready без нового подключения.
+    // Пока успешная проверка свежая, новые посетители видят Online без нового подключения.
     // Через 30 секунд следующий запрос проверяет БД снова; сам таймер ничего не запускает.
     [Fact]
     public async Task CheckAsync_ReusesFreshSuccessUntilAnotherRequestNeedsAConnection()
@@ -54,20 +57,21 @@ public class DatabaseReadinessTests
         await using var services = CreateServices(probe, clock);
         var readiness = services.GetRequiredService<DatabaseReadinessService>();
 
-        Assert.True(await readiness.CheckAsync(CancellationToken.None));
-        Assert.True(await readiness.CheckAsync(CancellationToken.None));
+        Assert.True((await readiness.CheckAsync(CancellationToken.None)).IsReady);
+        Assert.True((await readiness.CheckAsync(CancellationToken.None)).IsReady);
         Assert.Equal(1, probe.OpenAttempts);
 
         clock.Advance(TimeSpan.FromSeconds(30));
         Assert.Equal(1, probe.OpenAttempts);
-        Assert.True(await readiness.CheckAsync(CancellationToken.None));
+        Assert.True((await readiness.CheckAsync(CancellationToken.None)).IsReady);
         Assert.Equal(2, probe.OpenAttempts);
     }
 
-    // После неудачного подключения повторные клики не запускают новые попытки сразу.
-    // Через 5 секунд следующая проверка снова обратится к БД и сможет показать Ready.
+    // После неудачного подключения API возвращает 503 и оставшееся время до новой проверки.
+    // Время округляется вверх: 2,75 секунды превращаются в 3, чтобы кнопка не появилась раньше.
+    // Когда прошли 5 секунд, следующий запрос снова подключается к БД и может вернуть 204.
     [Fact]
-    public async Task CheckAsync_ReusesFailureBrieflyAndAllowsAnotherAttemptAfterwards()
+    public async Task Database_ReturnsRemainingWaitForCachedFailureAndChecksAgainAfterItExpires()
     {
         var clock = new TestClock();
         bool unavailable = true;
@@ -76,14 +80,27 @@ public class DatabaseReadinessTests
             : Task.CompletedTask);
         await using var services = CreateServices(probe, clock);
         var readiness = services.GetRequiredService<DatabaseReadinessService>();
+        var controller = new SystemStatusController(readiness)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
+        };
 
-        Assert.False(await readiness.CheckAsync(CancellationToken.None));
+        var first = Assert.IsType<StatusCodeResult>(await controller.Database(CancellationToken.None));
+        Assert.Equal(StatusCodes.Status503ServiceUnavailable, first.StatusCode);
+        Assert.Equal("5", controller.Response.Headers.RetryAfter.ToString());
+
         unavailable = false;
-        Assert.False(await readiness.CheckAsync(CancellationToken.None));
+        clock.Advance(TimeSpan.FromMilliseconds(2250));
+        controller.ControllerContext.HttpContext = new DefaultHttpContext();
+        var cached = Assert.IsType<StatusCodeResult>(await controller.Database(CancellationToken.None));
+        Assert.Equal(StatusCodes.Status503ServiceUnavailable, cached.StatusCode);
+        Assert.Equal("3", controller.Response.Headers.RetryAfter.ToString());
         Assert.Equal(1, probe.OpenAttempts);
 
-        clock.Advance(TimeSpan.FromSeconds(5));
-        Assert.True(await readiness.CheckAsync(CancellationToken.None));
+        clock.Advance(TimeSpan.FromMilliseconds(2750));
+        controller.ControllerContext.HttpContext = new DefaultHttpContext();
+        Assert.IsType<NoContentResult>(await controller.Database(CancellationToken.None));
+        Assert.False(controller.Response.Headers.ContainsKey("Retry-After"));
         Assert.Equal(2, probe.OpenAttempts);
     }
 

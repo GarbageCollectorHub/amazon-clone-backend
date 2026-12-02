@@ -32,26 +32,40 @@
         }
     });
 
-    function showState(state, label) {
+    function showState(state, label, retryAfterSeconds = 0) {
         database.dataset.state = state;
         database.textContent = label;
-        retry.hidden = state !== "unavailable";
+        retry.hidden = state !== "unavailable" || retryAfterSeconds > 0;
+
+        if (state === "unavailable" && retryAfterSeconds > 0) {
+            // The timer only shows the button. The next check starts on click.
+            window.setTimeout(() => {
+                retry.hidden = false;
+            }, retryAfterSeconds * 1000);
+        }
     }
 
     async function checkDatabase() {
         showState("connecting", "Connecting…");
 
+        let retryAfterSeconds = 0;
         try {
             const response = await fetch(panel.dataset.statusUrl, { cache: "no-store" });
             if (response.status === 204) {
                 showState("ready", "Online");
                 return;
             }
+            if (response.status === 503) {
+                const delay = Number(response.headers.get("Retry-After"));
+                if (Number.isSafeInteger(delay) && delay > 0) {
+                    retryAfterSeconds = delay;
+                }
+            }
         } catch {
             // A network failure should offer the same retry as an unavailable database.
         }
 
-        showState("unavailable", "Can't connect");
+        showState("unavailable", "Can't connect", retryAfterSeconds);
     }
 
     retry.addEventListener("click", checkDatabase);

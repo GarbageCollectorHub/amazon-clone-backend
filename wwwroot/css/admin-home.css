@@ -418,8 +418,15 @@
         animation: none;
     }
 }
+.dashboard-status__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.dashboard-status__actions > * {
+    margin-top: 12px;
+}
 .dashboard-status__retry {
-    margin-top: 6px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -429,7 +436,7 @@
 }
 .dashboard-swagger {
     min-height: 38px;
-    margin-top: 12px;
+    margin-inline-start: auto;
     padding: 6px 12px;
     font-size: 14px;
 }

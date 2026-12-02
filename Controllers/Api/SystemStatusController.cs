@@ -1,3 +1,4 @@
+using System.Globalization;
 using AMZN.Extensions;
 using AMZN.Services.Home;
 using Microsoft.AspNetCore.Authorization;
@@ -24,9 +25,11 @@ public sealed class SystemStatusController : ControllerBase
     [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Database(CancellationToken ct)
     {
-        if (await _databaseReadiness.CheckAsync(ct))
+        var status = await _databaseReadiness.CheckAsync(ct);
+        if (status.IsReady)
             return NoContent();
 
+        Response.Headers.RetryAfter = status.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
         return StatusCode(StatusCodes.Status503ServiceUnavailable);
     }
 }

@@ -28,7 +28,7 @@ public sealed class DatabaseReadinessService
         _logger = logger;
     }
 
-    public async Task<bool> CheckAsync(CancellationToken ct)
+    public async Task<DatabaseStatus> CheckAsync(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
 
@@ -43,7 +43,13 @@ public sealed class DatabaseReadinessService
 
         // Если посетитель уйдёт со страницы, остальные продолжат ждать ту же проверку БД.
         ReadinessResult result = await check.WaitAsync(ct);
-        return result.IsReady;
+        if (result.IsReady)
+            return new DatabaseStatus(true, 0);
+
+        // Пока ошибка хранится в кеше, новый запрос вернёт её без подключения к БД.
+        // Округляем оставшееся время вверх, чтобы не разрешить повтор слишком рано.
+        int retryAfterSeconds = Math.Max(0, (int)Math.Ceiling(GetRemainingCacheTime(result).TotalSeconds));
+        return new DatabaseStatus(false, retryAfterSeconds);
     }
 
     private bool ShouldCheckAgain(Task<ReadinessResult> check)
@@ -54,9 +60,13 @@ public sealed class DatabaseReadinessService
         if (!check.IsCompletedSuccessfully)
             return true;
 
-        ReadinessResult result = check.Result;
+        return GetRemainingCacheTime(check.Result) <= TimeSpan.Zero;
+    }
+
+    private TimeSpan GetRemainingCacheTime(ReadinessResult result)
+    {
         TimeSpan duration = result.IsReady ? ReadyCacheDuration : UnavailableCacheDuration;
-        return _clock.GetElapsedTime(result.CheckedAt) >= duration;
+        return duration - _clock.GetElapsedTime(result.CheckedAt);
     }
 
     private async Task<ReadinessResult> CheckConnectionAsync()
@@ -88,6 +98,8 @@ public sealed class DatabaseReadinessService
 
         return new ReadinessResult(false, _clock.GetTimestamp());
     }
+
+    public readonly record struct DatabaseStatus(bool IsReady, int RetryAfterSeconds);
 
     private readonly record struct ReadinessResult(bool IsReady, long CheckedAt);
 }
