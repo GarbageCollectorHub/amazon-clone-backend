@@ -510,6 +510,33 @@ body.theme-scope.modal-open, .theme-scope .modal {
     display: grid;
     gap: 18px;
 }
+.auth-password {
+    position: relative;
+}
+.auth-password input {
+    padding-inline-end: 48px;
+}
+.auth-password input::-ms-reveal {
+    display: none;
+}
+.auth-password__toggle {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-end: 1px;
+    width: 42px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ui-muted);
+}
+.auth-password__toggle:hover,
+.auth-password__toggle:focus-visible {
+    color: var(--ui-text);
+    background: var(--ui-soft);
+}
+.auth-password__toggle[aria-pressed="false"] .auth-password__slash {
+    display: none;
+}
 .auth-feedback {
     font-size: 14px;
     color: var(--ui-danger);

@@ -1,4 +1,16 @@
 (function () {
+    const password = document.getElementById("auth-password");
+    const toggle = document.querySelector(".auth-password__toggle");
+    if (password && toggle) {
+        function setPasswordVisible(visible) {
+            password.type = visible ? "text" : "password";
+            toggle.setAttribute("aria-pressed", String(visible));
+        }
+        toggle.hidden = false;
+        toggle.addEventListener("click", () => setPasswordVisible(password.type === "password"));
+        document.getElementById("authModal").addEventListener("hide.bs.modal", () => setPasswordVisible(false));
+    }
+
     const sidebarSignIn = document.getElementById("sidebar-sign-in");
     sidebarSignIn?.addEventListener("click", function () {
         const sidebar = document.getElementById("adminSidebar");

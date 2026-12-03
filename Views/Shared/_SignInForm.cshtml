@@ -8,7 +8,16 @@
     </div>
     <div>
         <label class="form-label" for="auth-password">Password</label>
-        <input asp-for="Password" id="auth-password" class="form-control" autocomplete="current-password" required />
+        <div class="auth-password">
+            <input asp-for="Password" id="auth-password" type="password" class="form-control" autocomplete="current-password" required />
+            <button type="button" class="auth-password__toggle" aria-label="Show password" aria-controls="auth-password" aria-pressed="false" hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path class="auth-password__slash" d="m3 3 18 18" />
+                </svg>
+            </button>
+        </div>
         <span asp-validation-for="Password" class="text-danger"></span>
     </div>
 </form>
