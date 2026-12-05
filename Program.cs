@@ -1,6 +1,5 @@
 using AMZN.Data;
 using AMZN.Extensions;
-using AMZN.Middleware;
 using AMZN.Models;
 using AMZN.Repositories.Admin;
 using AMZN.Repositories.Promotions;
@@ -225,7 +224,7 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 app.UseAmznForwardedHeaders();
-app.UseMiddleware<ApiExceptionMiddleware>();
+app.UseAmznExceptionHandling();
 
 // request logger
 if (app.Environment.IsDevelopment())
@@ -268,7 +267,6 @@ if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 

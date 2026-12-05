@@ -181,6 +181,8 @@ Click any preview to open the full-size screenshot.
 
 The application uses controller, service and repository layers in a single ASP.NET Core project.
 
+[Design decisions](docs/DECISIONS.md) · [Deployment checks](docs/deployment-checks.md)
+
 ```text
 Controllers/     API endpoints and MVC controllers
 Services/        Business logic and background processing
