@@ -15,6 +15,7 @@ public class ImageUploadFormTests
     [InlineData(typeof(ProductCreateFormModel), nameof(ProductCreateFormModel.PrimaryImage))]
     [InlineData(typeof(ProductEditFormModel), nameof(ProductEditFormModel.NewPrimaryImage))]
     [InlineData(typeof(CategoryFormModel), nameof(CategoryFormModel.Image))]
+    [InlineData(typeof(CategoryCreateFormModel), nameof(CategoryCreateFormModel.Image))]
     public void ImageField_RejectsFilesAboveSizeLimit(Type formType, string fieldName)
     {
         var context = new ValidationContext(Activator.CreateInstance(formType)!) { MemberName = fieldName };
@@ -23,6 +24,17 @@ public class ImageUploadFormTests
         Assert.True(Validator.TryValidateProperty(TestImages.Create(size: FileLimitBytes), context, errors));
         Assert.False(Validator.TryValidateProperty(TestImages.Create(size: FileLimitBytes + 1), context, errors));
         Assert.Single(errors);
+    }
+
+    // Для новой категории нужна обложка. При редактировании пустое поле означает, что оставляем текущую.
+    [Fact]
+    public void CategoryImage_RequiredOnlyWhenCreating()
+    {
+        var create = new ValidationContext(new CategoryCreateFormModel()) { MemberName = nameof(CategoryFormModel.Image) };
+        var edit = new ValidationContext(new CategoryFormModel()) { MemberName = nameof(CategoryFormModel.Image) };
+
+        Assert.False(Validator.TryValidateProperty(null, create, new List<ValidationResult>()));
+        Assert.True(Validator.TryValidateProperty(null, edit, new List<ValidationResult>()));
     }
 
     // Передаём допустимые файлы в галереи создания и редактирования. Ровно десять файлов

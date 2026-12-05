@@ -142,6 +142,7 @@ builder.Services.AddSingleton<DatabaseReadinessService>();
 
 builder.Services.AddScoped<AdminUserService>();
 builder.Services.AddScoped<AdminCategoryService>();
+builder.Services.AddScoped<AdminCategoryRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<AdminProductService>();
 builder.Services.AddScoped<AdminDashboardRepository>();

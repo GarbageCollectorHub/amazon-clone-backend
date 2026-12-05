@@ -405,6 +405,27 @@ textarea.form-control {
     padding: 7px 12px;
     font-size: 14px;
 }
+.action-button--row {
+    border-color: var(--ui-border);
+    white-space: nowrap;
+}
+.icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ui-text);
+}
+.icon-button--danger {
+    color: var(--ui-danger);
+}
+.icon-button:hover {
+    background: var(--ui-soft);
+}
 .action-bar {
     display: flex;
     flex-wrap: wrap;

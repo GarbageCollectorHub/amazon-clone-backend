@@ -5,11 +5,11 @@ namespace AMZN.Tests;
 
 public class CatalogWriteRateLimitTests
 {
-    // Один администратор отправляет пять запросов на создание бренда и пять на создание акции.
-    // Оба действия расходуют общий лимит: следующая отправка каждой формы получает HTML 429.
+    // Один администратор расходует лимит на создание брендов и акций и удаление категорий.
+    // Действия делят один лимит: следующая отправка любой из форм получает HTML 429.
     // Смена IP не сбрасывает лимит аккаунта, а другой аккаунт и формы загрузки имеют свои лимиты.
     [Fact]
-    public async Task BrandAndPromotionCreation_ShareAccountLimitButNotUploadLimit()
+    public async Task CatalogWrites_ShareAccountLimitButNotUploadLimit()
     {
         using var host = new RateLimitTestHost();
         const string brandPath = "/Admin/Brands/Create";
@@ -17,16 +17,19 @@ public class CatalogWriteRateLimitTests
         const string firstAdmin = "11111111-1111-1111-1111-111111111111";
         const string secondAdmin = "22222222-2222-2222-2222-222222222222";
 
-        await host.AssertAllowed(brandPath, 5, firstAdmin);
-        await host.AssertAllowed(promotionPath, 5, firstAdmin);
+        const string deleteCategoryPath = RateLimitTestHost.CategoryDeletePath;
 
-        foreach (var path in new[] { brandPath, promotionPath })
+        await host.AssertAllowed(brandPath, 4, firstAdmin);
+        await host.AssertAllowed(promotionPath, 4, firstAdmin);
+        await host.AssertAllowed(deleteCategoryPath, 2, firstAdmin);
+
+        foreach (var path in new[] { brandPath, promotionPath, deleteCategoryPath })
         {
             using var response = await host.Post(path, firstAdmin, ip: "203.0.113.11");
             Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
             Assert.Equal("text/html", response.Content.Headers.ContentType!.MediaType);
             Assert.NotNull(response.Headers.RetryAfter);
-            Assert.Contains("too many brand or promotion requests", await response.Content.ReadAsStringAsync());
+            Assert.Contains("too many catalog changes", await response.Content.ReadAsStringAsync());
         }
         Assert.Equal(10, host.AcceptedRequestCount);
 

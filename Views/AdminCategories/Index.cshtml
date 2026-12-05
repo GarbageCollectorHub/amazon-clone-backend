@@ -1,0 +1,122 @@
+@using System.Globalization
+@using AMZN.Models.Category
+@model IReadOnlyList<CategoryTreeRow>
+
+@{
+    ViewData["Title"] = "Categories";
+    string? errorMessage = TempData["Error"] as string;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/category-management.css" asp-append-version="true" />
+}
+
+<div class="management-page">
+    <div class="management-page__header">
+        <div>
+            <h1 class="management-page__title">Categories</h1>
+            <p class="management-page__subtitle">Group products into categories and subcategories.</p>
+        </div>
+        <a asp-action="Create" class="action-button action-button--primary">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+            Add category
+        </a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert-box alert-box--danger" role="alert">@errorMessage</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <h2 class="empty-state__title">No categories yet</h2>
+            <p class="empty-state__text">Add a category to start organizing your products.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-card">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Category list">
+                <table class="management-table categories-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col" class="category-products">
+                                Products<span class="visually-hidden"> (including subcategories)</span>
+                            </th>
+                            <th scope="col" class="category-date">Created</th>
+                            <th scope="col" class="category-actions-heading">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody data-category-tree>
+                        @foreach (var category in Model)
+                        {
+                            // Limit visual indentation so deep levels can still fit on small screens.
+                            var lines = category.BranchLines.TakeLast(4).ToArray();
+                            <tr id="category-@category.Id" data-category-id="@category.Id" data-parent-id="@category.ParentId">
+                                <td class="category-name-cell" style="--category-depth: @lines.Length">
+                                    @if (lines.Length > 0)
+                                    {
+                                        <span class="category-branches" aria-hidden="true">
+                                            @for (int i = 0; i < lines.Length; i++)
+                                            {
+                                                <span class="category-branch @(lines[i] ? "category-branch--continues" : "") @(i == lines.Length - 1 ? "category-branch--elbow" : "")"></span>
+                                            }
+                                        </span>
+                                    }
+                                    @if (category.HasChildren)
+                                    {
+                                        <button type="button" class="category-name-content category-toggle" data-category-toggle
+                                                aria-expanded="true" aria-label="Subcategories of @category.Name" disabled>
+                                            <span class="category-toggle-slot" aria-hidden="true">
+                                                <svg class="icon"><use href="#i-chevron-right" /></svg>
+                                            </span>
+                                            <partial name="_CategoryLabel" model="category" />
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <div class="category-name-content">
+                                            <span class="category-toggle-slot" aria-hidden="true"></span>
+                                            <partial name="_CategoryLabel" model="category" />
+                                        </div>
+                                    }
+                                </td>
+                                <td class="category-products">@category.ProductCount</td>
+                                <td class="category-date">
+                                    <time datetime="@category.CreatedAt.ToString("yyyy-MM-dd")">@category.CreatedAt.ToString("MMM dd, yyyy", CultureInfo.InvariantCulture)</time>
+                                </td>
+                                <td class="category-actions-cell">
+                                    <div class="inline-actions category-actions">
+                                        <a asp-action="Edit" asp-route-id="@category.Id"
+                                           class="action-button action-button--secondary action-button--small action-button--row"
+                                           aria-label="Edit @category.Name">Edit</a>
+                                        <button type="button" class="icon-button category-delete"
+                                                data-bs-toggle="modal" data-bs-target="#deleteConfirmModal"
+                                                data-delete-url="@Url.Action("Delete", new { id = category.Id })"
+                                                data-delete-block-reason="@category.DeleteBlockReason"
+                                                data-entity-name="@category.Name" data-entity-label="category"
+                                                aria-label="@(category.DeleteBlockReason == null ? $"Delete {category.Name}" : $"Why {category.Name} cannot be deleted")"
+                                                title="@(category.DeleteBlockReason ?? "Delete category")">
+                                            <svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p class="category-count">@Model.Count @(Model.Count == 1 ? "category" : "categories")</p>
+    }
+</div>
+
+<partial name="_DeleteConfirmModal" />
+
+@section Scripts {
+    <script src="~/js/product-management.js" asp-append-version="true"></script>
+    <script src="~/js/category-management.js" asp-append-version="true"></script>
+}

@@ -17,10 +17,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const deleteForm = document.getElementById("deleteConfirmForm");
     const deleteNameElement = modalElement.querySelector(".js-delete-entity-name");
     const modalTitleElement = document.getElementById("deleteConfirmModalLabel");
+    const confirmMessage = modalElement.querySelector(".js-delete-confirm-message");
+    const blockMessage = modalElement.querySelector(".js-delete-block-reason");
+    const dismissButton = modalElement.querySelector(".js-delete-dismiss");
 
     modalElement.addEventListener("show.bs.modal", function (event) {
         const triggerButton = event.relatedTarget;
-        if (!triggerButton || !deleteForm || !deleteNameElement || !modalTitleElement) {
+        if (!triggerButton || !deleteForm || !deleteNameElement || !modalTitleElement ||
+            !confirmMessage || !blockMessage || !dismissButton) {
             return;
         }
 
@@ -32,9 +36,15 @@ document.addEventListener("DOMContentLoaded", function () {
             ? entityLabel.trim().toLowerCase()
             : "item";
 
-        deleteForm.action = deleteUrl || "";
+        const reason = triggerButton.getAttribute("data-delete-block-reason");
+        deleteForm.hidden = Boolean(reason);
+        confirmMessage.hidden = Boolean(reason);
+        blockMessage.hidden = !reason;
+        blockMessage.textContent = reason || "";
+        dismissButton.textContent = reason ? "Close" : "Cancel";
+        if (!reason) deleteForm.action = deleteUrl || "";
         deleteNameElement.textContent = entityName || `this ${safeEntityLabel}`;
-        modalTitleElement.textContent = `Delete ${safeEntityLabel}`;
+        modalTitleElement.textContent = reason ? `Can't delete ${safeEntityLabel}` : `Delete ${safeEntityLabel}`;
     });
 
     modalElement.addEventListener("hidden.bs.modal", function () {

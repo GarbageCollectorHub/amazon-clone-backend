@@ -15,15 +15,16 @@
             </div>
 
             <div class="modal-body">
-                <p class="product-delete-modal__text">
+                <p class="product-delete-modal__text js-delete-confirm-message">
                     Delete <strong class="js-delete-entity-name">this item</strong> permanently?
                     This action cannot be undone.
                 </p>
+                <p class="product-delete-modal__text js-delete-block-reason" hidden></p>
             </div>
 
             <div class="modal-footer">
                 <button type="button"
-                        class="action-button action-button--secondary"
+                        class="action-button action-button--secondary js-delete-dismiss"
                         data-bs-dismiss="modal">
                     Cancel
                 </button>

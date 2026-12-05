@@ -20,6 +20,8 @@ namespace AMZN.Tests;
 internal sealed class RateLimitTestHost : IDisposable
 {
     public const string EditPath = "/Admin/Products/Edit/11111111-1111-1111-1111-111111111111";
+    public const string CategoryEditPath = "/Admin/Categories/Edit/11111111-1111-1111-1111-111111111111";
+    public const string CategoryDeletePath = "/Admin/Categories/Delete/11111111-1111-1111-1111-111111111111";
     private readonly TestServer _server;
     public HttpClient Client { get; }
     public int AcceptedRequestCount { get; private set; }
@@ -66,7 +68,9 @@ internal sealed class RateLimitTestHost : IDisposable
                     MapAction("/api/auth/refresh", typeof(ApiAuthController), "Refresh");
                     MapAction("/Admin/Products/Create", typeof(AdminProductsController), "Create");
                     MapAction(EditPath, typeof(AdminProductsController), "Edit");
-                    MapAction("/Admin/AddCategory", typeof(AdminController), "AddCategory");
+                    MapAction("/Admin/Categories/Create", typeof(AdminCategoriesController), "Create");
+                    MapAction(CategoryEditPath, typeof(AdminCategoriesController), "Edit");
+                    MapAction(CategoryDeletePath, typeof(AdminCategoriesController), "Delete");
                     MapAction("/Admin/Brands/Create", typeof(AdminBrandsController), "Create");
                     MapAction("/Admin/AddPromotion", typeof(AdminController), "AddPromotion");
                     MapAction("/Admin/Products/Delete/11111111-1111-1111-1111-111111111111", typeof(AdminProductsController), "Delete");

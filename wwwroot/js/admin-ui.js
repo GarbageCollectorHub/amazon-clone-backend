@@ -31,6 +31,10 @@
 
     const placeholder = document.body.dataset.imagePlaceholder;
     function usePlaceholder(image) {
+        if (image.hasAttribute("data-hide-on-image-error")) {
+            image.hidden = true;
+            return;
+        }
         if (!placeholder || image.dataset.fallbackApplied === "true") return;
         image.dataset.fallbackApplied = "true";
         image.src = placeholder;

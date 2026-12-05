@@ -9,17 +9,18 @@ public class ImageUploadRateLimitTests
     private const string UserA = "11111111-1111-1111-1111-111111111111";
     private const string UserB = "22222222-2222-2222-2222-222222222222";
 
-    // Один пользователь отправляет десять запросов через три формы: создание и правку товара, создание категории.
+    // Один пользователь отправляет десять запросов через формы создания и редактирования товаров и категорий.
     // У форм общий счётчик, поэтому после десяти отправок каждая должна вернуть HTML-страницу 429 и время ожидания.
     // Файлы не отправляем: ограничение действует на отправку формы, а не только на наличие изображения.
     [Fact]
     public async Task UploadEndpoints_ShareAccountLimitAndReturnHtml()
     {
         using var host = new RateLimitTestHost();
-        string[] paths = ["/Admin/Products/Create", RateLimitTestHost.EditPath, "/Admin/AddCategory"];
-        await host.AssertAllowed(paths[0], 4, UserA);
+        string[] paths = ["/Admin/Products/Create", RateLimitTestHost.EditPath, "/Admin/Categories/Create", RateLimitTestHost.CategoryEditPath];
+        await host.AssertAllowed(paths[0], 3, UserA);
         await host.AssertAllowed(paths[1], 3, UserA);
-        await host.AssertAllowed(paths[2], 3, UserA);
+        await host.AssertAllowed(paths[2], 2, UserA);
+        await host.AssertAllowed(paths[3], 2, UserA);
 
         foreach (string path in paths)
         {

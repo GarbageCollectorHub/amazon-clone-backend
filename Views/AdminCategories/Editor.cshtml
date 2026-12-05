@@ -1,0 +1,75 @@
+@model AMZN.Models.Category.CategoryEditorViewModel
+
+@{
+    bool isEdit = Model.CategoryId.HasValue;
+    string heading = isEdit ? "Edit category" : "Add category";
+    string action = isEdit ? "Edit" : "Create";
+    ViewData["Title"] = heading;
+    ViewData["ParentTitle"] = "Categories";
+    ViewData["ParentUrl"] = Url.Action("Index");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/category-management.css" asp-append-version="true" />
+}
+
+<div class="management-page">
+    <div class="management-page__header">
+        <div>
+            <h1 class="management-page__title">@heading</h1>
+            <p class="management-page__subtitle">@(isEdit ? "Update the category details, parent or cover image." : "Create a category or add it under an existing one.")</p>
+        </div>
+        <a asp-action="Index" class="back-link">
+            <svg class="icon" aria-hidden="true"><use href="#i-back" /></svg>
+            Back to categories
+        </a>
+    </div>
+
+    <form asp-action="@action" asp-route-id="@Model.CategoryId" method="post" enctype="multipart/form-data" novalidate>
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+        <section class="panel panel--full">
+            <div class="form-grid">
+                <div class="form-grid form-grid--2">
+                    <div class="field-group">
+                        <label asp-for="Form.Name" class="form-label">Name</label>
+                        <input asp-for="Form.Name" class="form-control" />
+                        <span asp-validation-for="Form.Name" class="text-danger"></span>
+                    </div>
+                    <div class="field-group">
+                        <label asp-for="Form.ParentId" class="form-label">Parent category</label>
+                        <select asp-for="Form.ParentId" class="form-select">
+                            <option value="">None (root category)</option>
+                            @foreach (var parent in Model.Parents)
+                            {
+                                <option value="@parent.Id">@parent.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Form.ParentId" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label asp-for="Form.Description" class="form-label">Description</label>
+                    <textarea asp-for="Form.Description" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Form.Description" class="text-danger"></span>
+                </div>
+                <div class="field-group">
+                    <label asp-for="Form.Image" class="form-label">@(isEdit ? "Replace cover image" : "Cover image")</label>
+                    @if (!string.IsNullOrWhiteSpace(Model.CurrentImageUrl))
+                    {
+                        <img src="@Model.CurrentImageUrl" alt="Current category cover" class="category-cover" />
+                    }
+                    <input asp-for="Form.Image" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp"
+                           aria-describedby="category-image-hint" />
+                    <small id="category-image-hint" class="form-text">@(isEdit ? "Leave the field empty to keep the current image." : "JPG, PNG or WebP.")</small>
+                    <span asp-validation-for="Form.Image" class="text-danger"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="action-bar">
+            <a asp-action="Index" class="action-button action-button--secondary">Cancel</a>
+            <button type="submit" class="action-button action-button--primary">@(isEdit ? "Save changes" : "Add category")</button>
+        </div>
+    </form>
+</div>

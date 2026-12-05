@@ -24,9 +24,12 @@ public class UploadRequestSizeTests
     [InlineData(typeof(AdminProductsController), "Edit", -1)]
     [InlineData(typeof(AdminProductsController), "Edit", 0)]
     [InlineData(typeof(AdminProductsController), "Edit", 1)]
-    [InlineData(typeof(AdminController), "AddCategory", -1)]
-    [InlineData(typeof(AdminController), "AddCategory", 0)]
-    [InlineData(typeof(AdminController), "AddCategory", 1)]
+    [InlineData(typeof(AdminCategoriesController), "Create", -1)]
+    [InlineData(typeof(AdminCategoriesController), "Create", 0)]
+    [InlineData(typeof(AdminCategoriesController), "Create", 1)]
+    [InlineData(typeof(AdminCategoriesController), "Edit", -1)]
+    [InlineData(typeof(AdminCategoriesController), "Edit", 0)]
+    [InlineData(typeof(AdminCategoriesController), "Edit", 1)]
     public async Task MultipartRequest_RespectsTotalSizeLimit(Type controller, string action, int bytesAboveLimit)
     {
         var sourceAction = controller.GetMethods().Single(method => method.Name == action && method.IsDefined(typeof(HttpPostAttribute)));

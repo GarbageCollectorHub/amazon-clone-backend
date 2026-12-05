@@ -1,0 +1,10 @@
+@model AMZN.Models.Category.CategoryTreeRow
+
+<span class="category-thumbnail" aria-hidden="true">
+    <svg class="icon"><use href="#i-layers" /></svg>
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <img src="@Model.ImageUrl" alt="" loading="lazy" decoding="async" data-hide-on-image-error />
+    }
+</span>
+<span class="category-name @(Model.ParentId == null ? "category-name--root" : "")">@Model.Name</span>

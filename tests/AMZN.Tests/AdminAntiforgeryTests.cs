@@ -22,7 +22,9 @@ public class AdminAntiforgeryTests
     [InlineData("/Admin/Login")]
     [InlineData("/Admin/Logout")]
     [InlineData("/Admin/Register")]
-    [InlineData("/Admin/AddCategory")]
+    [InlineData("/Admin/Categories/Create")]
+    [InlineData("/Admin/Categories/Edit/11111111-1111-1111-1111-111111111111")]
+    [InlineData("/Admin/Categories/Delete/11111111-1111-1111-1111-111111111111")]
     [InlineData("/Admin/AddPromotion")]
     [InlineData("/Admin/Brands/Create")]
     [InlineData("/Admin/Brands/Delete/11111111-1111-1111-1111-111111111111")]
@@ -67,11 +69,38 @@ public class AdminAntiforgeryTests
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
-    private static TestServer CreateServer()
+    // Обычный продавец не может открывать страницы управления категориями или отправлять их формы.
+    // Тест проверяет ограничения на сервере, не полагаясь на скрытые ссылки в боковом меню.
+    [Theory]
+    [InlineData("GET", "/Admin/Categories")]
+    [InlineData("GET", "/Admin/Categories/Create")]
+    [InlineData("GET", "/Admin/Categories/Edit/11111111-1111-1111-1111-111111111111")]
+    [InlineData("POST", "/Admin/Categories/Create")]
+    [InlineData("POST", "/Admin/Categories/Edit/11111111-1111-1111-1111-111111111111")]
+    [InlineData("POST", "/Admin/Categories/Delete/11111111-1111-1111-1111-111111111111")]
+    public async Task CategoryManagement_RequiresAdminRole(string method, string path)
+    {
+        using var server = CreateServer(role: "User");
+        using var client = server.CreateClient();
+        using var request = new HttpRequestMessage(new HttpMethod(method), path);
+        using var response = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    private static TestServer CreateServer(string role = "Admin")
     {
         return new TestServer(new WebHostBuilder()
             .ConfigureServices(services =>
             {
+                services.AddAuthentication("TestCookie").AddCookie("TestCookie", options =>
+                {
+                    options.Events.OnRedirectToAccessDenied = context =>
+                    {
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                        return Task.CompletedTask;
+                    };
+                });
                 services.AddAuthorization();
                 services.AddDataProtection().UseEphemeralDataProtectionProvider();
                 services.AddControllersWithViews(options => options.Filters.Add(new StopBeforeActionFilter()))
@@ -82,11 +111,11 @@ public class AdminAntiforgeryTests
                 app.UseRouting();
                 app.Use(async (context, next) =>
                 {
-                    // Все запросы идут от тестового администратора, чтобы проверять CSRF, а не права роли.
+                    // Роль задаёт сам тест. Здесь нет регистрации, JWT или обращения к базе.
                     var claims = new[]
                     {
-                        new Claim(ClaimTypes.NameIdentifier, "test-admin"),
-                        new Claim(ClaimTypes.Role, "Admin")
+                        new Claim(ClaimTypes.NameIdentifier, "test-user"),
+                        new Claim(ClaimTypes.Role, role)
                     };
                     context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Test"));
                     await next();

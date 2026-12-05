@@ -54,7 +54,7 @@ namespace AMZN.Extensions
                         result.ViewData["LimitMessage"] = policy switch
                         {
                             RegistrationPolicy => "You have submitted too many registration requests.",
-                            CatalogWritesPolicy => "You have submitted too many brand or promotion requests.",
+                            CatalogWritesPolicy => "You have submitted too many catalog changes.",
                             _ => "You have submitted several product or category changes too quickly."
                         };
                         result.ViewData["RetryAfterMinutes"] = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalMinutes));

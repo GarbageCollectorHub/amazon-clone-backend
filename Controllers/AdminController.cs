@@ -1,13 +1,11 @@
 using AMZN.DTOs.Auth;
 using AMZN.Extensions;
 using AMZN.Models.Promotions;
-using AMZN.Models.Category;
 using AMZN.Models.User;
 using AMZN.Services.Admin;
 using AMZN.Services.Auth;
 using AMZN.Security.Tokens;
 using AMZN.Shared.Exceptions;
-using AMZN.Shared.Limits;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -98,50 +96,6 @@ public class AdminController : Controller
         DeleteAuthCookies();
         TempData["Success"] = "Signed out successfully!";
         return RedirectToAction("Index", "Home");
-    }
-
-    [HttpGet("/Admin/Categories")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Category([FromServices] AdminCategoryService adminCategoryService)
-    {
-        CategoryViewModel viewModel = new()
-        {
-            Categories = await adminCategoryService.GetAllAsync()
-        };
-        return View(viewModel);
-    }
-
-    [HttpPost]
-    [Authorize(Roles = "Admin")]
-    [EnableRateLimiting(RateLimitingExtensions.ImageUploadsPolicy)]
-    [RequestSizeLimit(ImageUploadLimits.MaxRequestBytes)]
-    [RequestFormLimits(MultipartBodyLengthLimit = ImageUploadLimits.MaxRequestBytes)]
-    public async Task<IActionResult> AddCategory(
-        [Bind(Prefix = "Form")] CategoryFormModel form,
-        [FromServices] AdminCategoryService adminCategoryService)
-    {
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                AddFormErrors(await adminCategoryService.AddCategoryAsync(form));
-                if (ModelState.IsValid)
-                {
-                    TempData["Success"] = "Category added successfully!";
-                    return RedirectToAction(nameof(Category));
-                }
-            }
-            catch (InvalidOperationException exception)
-            {
-                ModelState.AddModelError("Form.Image", exception.Message);
-            }
-        }
-
-        return View("Category", new CategoryViewModel
-        {
-            Form = form,
-            Categories = await adminCategoryService.GetAllAsync()
-        });
     }
 
     [Authorize(Roles = "Admin")]
