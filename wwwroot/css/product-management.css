@@ -206,7 +206,7 @@
     flex-wrap: nowrap;
     gap: 10px;
 }
-.products-restock {
+.products-row-action {
     border-color: var(--ui-border);
     white-space: nowrap;
 }
@@ -214,14 +214,6 @@
     background: var(--bs-primary-bg-subtle);
     border-color: var(--bs-primary-border-subtle);
     color: var(--bs-primary-text-emphasis);
-}
-.product-edit-link {
-    color: var(--ui-text);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-.product-edit-link:hover {
-    color: var(--bs-link-color);
 }
 .icon-button {
     display: inline-grid;

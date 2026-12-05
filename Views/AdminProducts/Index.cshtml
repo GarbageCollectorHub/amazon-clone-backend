@@ -138,9 +138,11 @@
                                 </td>
                                 <td>
                                     <div class="inline-actions products-row-actions">
-                                        <a asp-action="Edit" asp-route-id="@product.Id" class="product-edit-link" aria-label="Edit @product.Title">Edit</a>
+                                        <a asp-action="Edit" asp-route-id="@product.Id"
+                                           class="action-button action-button--secondary action-button--small products-row-action"
+                                           aria-label="Edit @product.Title">Edit</a>
                                         <a asp-action="Edit" asp-route-id="@product.Id" asp-fragment="Form_StockQuantity"
-                                           class="action-button action-button--secondary action-button--small products-restock @(isLowStock || isOutOfStock ? "products-restock--needed" : "")"
+                                           class="action-button action-button--secondary action-button--small products-row-action @(isLowStock || isOutOfStock ? "products-restock--needed" : "")"
                                            aria-label="Restock @product.Title">Restock</a>
                                         <button type="button" class="icon-button products-delete" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal" data-delete-url="@Url.Action("Delete", "AdminProducts", new { id = product.Id })" data-entity-name="@product.Title" data-entity-label="product" aria-label="Delete @product.Title" title="Delete product">
                                             <svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg>
