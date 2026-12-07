@@ -192,7 +192,8 @@ DTOs/            API request and response contracts
 Models/          MVC form and view models
 Security/        Password hashing and JWT generation
 Shared/          Storage, transactions, validation, and helpers
-Middleware/      API exception handling
+ErrorHandling/   Error codes, API error responses and setup
+Middleware/      API exception middleware
 Views/           Razor management interface
 Migrations/      SQL Server database migrations
 ```

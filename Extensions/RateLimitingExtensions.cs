@@ -1,5 +1,4 @@
-﻿using AMZN.DTOs.Common;
-using AMZN.Shared.Exceptions.Errors;
+﻿using AMZN.ErrorHandling;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.ModelBinding;

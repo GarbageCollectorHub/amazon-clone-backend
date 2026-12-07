@@ -3,8 +3,7 @@ using AMZN.DTOs.Common;
 using AMZN.DTOs.Products.Questions;
 using AMZN.Repositories.Products;
 using AMZN.Repositories.Products.Questions;
-using AMZN.Shared.Exceptions;
-using AMZN.Shared.Exceptions.Errors;
+using AMZN.ErrorHandling;
 
 namespace AMZN.Services.Products.Questions
 {

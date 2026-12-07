@@ -1,4 +1,4 @@
-﻿namespace AMZN.Shared.Exceptions.Errors
+﻿namespace AMZN.ErrorHandling
 {
     // Коди Помилок
     public static class ErrorCodes

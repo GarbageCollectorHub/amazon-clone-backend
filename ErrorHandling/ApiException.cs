@@ -1,4 +1,4 @@
-﻿namespace AMZN.Shared.Exceptions
+﻿namespace AMZN.ErrorHandling
 {
     public class ApiException : Exception
     {

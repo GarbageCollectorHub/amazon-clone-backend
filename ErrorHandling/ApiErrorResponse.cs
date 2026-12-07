@@ -1,4 +1,4 @@
-﻿namespace AMZN.DTOs.Common
+﻿namespace AMZN.ErrorHandling
 {
     public class ApiErrorResponse
     {

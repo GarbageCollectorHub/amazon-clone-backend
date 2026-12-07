@@ -1,6 +1,6 @@
 using AMZN.Middleware;
 
-namespace AMZN.Extensions;
+namespace AMZN.ErrorHandling;
 
 public static class ExceptionHandlingExtensions
 {

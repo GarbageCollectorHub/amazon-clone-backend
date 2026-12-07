@@ -1,8 +1,6 @@
-﻿using AMZN.DTOs.Common;
-using AMZN.Shared.Exceptions.Errors;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 
-namespace AMZN.Extensions
+namespace AMZN.ErrorHandling
 {
     public static class ApiValidationExtensions
     {

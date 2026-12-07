@@ -1,10 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using AMZN.Controllers;
-using AMZN.DTOs.Common;
-using AMZN.Extensions;
-using AMZN.Shared.Exceptions;
-using AMZN.Shared.Exceptions.Errors;
+using AMZN.ErrorHandling;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;

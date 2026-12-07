@@ -1,8 +1,7 @@
 ﻿using AMZN.DTOs.Auth;
 using AMZN.Services.Auth;
 using AMZN.Extensions;
-using AMZN.Shared.Exceptions;
-using AMZN.Shared.Exceptions.Errors;
+using AMZN.ErrorHandling;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

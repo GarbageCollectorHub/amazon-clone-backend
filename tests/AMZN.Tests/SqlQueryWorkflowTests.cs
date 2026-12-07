@@ -12,7 +12,7 @@ using AMZN.Repositories.Users;
 using AMZN.Services.Admin;
 using AMZN.Services.Carts;
 using AMZN.Services.Orders;
-using AMZN.Shared.Exceptions;
+using AMZN.ErrorHandling;
 using AMZN.Shared.Limits;
 using AMZN.Shared.Transactions;
 using Microsoft.EntityFrameworkCore;

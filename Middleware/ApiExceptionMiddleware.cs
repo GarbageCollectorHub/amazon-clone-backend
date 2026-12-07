@@ -1,6 +1,4 @@
-﻿using AMZN.DTOs.Common;
-using AMZN.Shared.Exceptions;
-using AMZN.Shared.Exceptions.Errors;
+﻿using AMZN.ErrorHandling;
 using Microsoft.EntityFrameworkCore;
 
 namespace AMZN.Middleware

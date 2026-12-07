@@ -1,5 +1,4 @@
-﻿using AMZN.Shared.Exceptions;
-using AMZN.Shared.Exceptions.Errors;
+﻿using AMZN.ErrorHandling;
 using System.Security.Claims;
 
 namespace AMZN.Extensions

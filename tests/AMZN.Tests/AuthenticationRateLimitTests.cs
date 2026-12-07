@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using AMZN.Shared.Exceptions.Errors;
+using AMZN.ErrorHandling;
 using Xunit;
 
 namespace AMZN.Tests;

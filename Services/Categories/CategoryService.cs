@@ -1,7 +1,6 @@
 ﻿using AMZN.DTOs.Categories;
 using AMZN.Repositories.Categories;
-using AMZN.Shared.Exceptions;
-using AMZN.Shared.Exceptions.Errors;
+using AMZN.ErrorHandling;
 
 namespace AMZN.Services.Categories
 {

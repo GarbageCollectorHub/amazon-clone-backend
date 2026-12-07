@@ -3,8 +3,7 @@ using AMZN.DTOs.Carts;
 using AMZN.Repositories.Carts;
 using AMZN.Repositories.Products;
 using AMZN.Repositories.Users;
-using AMZN.Shared.Exceptions;
-using AMZN.Shared.Exceptions.Errors;
+using AMZN.ErrorHandling;
 
 namespace AMZN.Services.Carts;
 
