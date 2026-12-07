@@ -1,7 +1,7 @@
 using System.Net;
 using System.Reflection;
 using System.Text.Json;
-using AMZN.Controllers;
+using AMZN.Controllers.Admin;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,7 +15,7 @@ public class UploadRequestSizeTests
     private const int FileLimitBytes = 5 * 1024 * 1024;
 
     // Отправляем настоящую multipart-форму на Kestrel: размер включает файлы, заголовки частей и разделители.
-    // Ровно 25 МиБ и на байт меньше должны пройти, на байт больше - отклониться до вызова действия контроллера.
+    // Ровно 25 MB и на байт меньше должны пройти, на байт больше - отклониться до вызова действия контроллера.
     // Ограничения копируем с каждого настоящего POST-метода; бизнес-код заменён тестовой формой без SQL и Blob.
     [Theory]
     [InlineData(typeof(AdminProductsController), "Create", -1)]
@@ -56,7 +56,7 @@ public class UploadRequestSizeTests
         using var form = CreateFormWithTotalSize(RequestLimitBytes + bytesAboveLimit);
         using var request = new HttpRequestMessage(HttpMethod.Post, "upload-size-probe") { Content = form };
         // Сначала даём серверу проверить Content-Length. Иначе он может закрыть соединение,
-        // пока клиент ещё отправляет уже отклонённые 25 МиБ, и HTTP-статус потеряется за ошибкой записи сокета.
+        // пока клиент ещё отправляет уже отклонённые 25 MB, и HTTP-статус потеряется за ошибкой записи сокета.
         request.Headers.ExpectContinue = true;
         using var response = await host.Client.SendAsync(request);
 
@@ -77,7 +77,7 @@ public class UploadRequestSizeTests
 
     private static MultipartFormDataContent CreateFormWithTotalSize(int totalBytes)
     {
-        // Пять файлов позволяют проверить общий лимит, не превышая 5 МиБ для отдельного файла.
+        // Пять файлов позволяют проверить общий лимит, не превышая 5 MB для отдельного файла.
         // Сначала считаем служебные байты multipart на пустых частях, затем выделяем остаток под содержимое.
         using var emptyForm = CreateMultipart(new int[5]);
         int overhead = checked((int)emptyForm.Headers.ContentLength!.Value);

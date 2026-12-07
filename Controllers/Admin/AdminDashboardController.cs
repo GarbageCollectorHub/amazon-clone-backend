@@ -5,7 +5,7 @@ using AMZN.Repositories.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AMZN.Controllers;
+namespace AMZN.Controllers.Admin;
 
 [Authorize]
 [Route("Admin/Dashboard")]

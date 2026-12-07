@@ -114,13 +114,14 @@
                     <h2 class="panel__title" id="primary-image-title">Primary image</h2>
                     <img src="@Model.CurrentPrimaryImageUrl" alt="Current primary image for @Model.Form.Title" class="primary-image-preview js-primary-image-preview" />
                     <div class="primary-image-picker">
-                        <input asp-for="Form.NewPrimaryImage" class="visually-hidden js-primary-image-input" type="file" accept=".jpg,.jpeg,.png,.webp" aria-describedby="primary-image-hint" data-max-file-bytes="@ImageUploadLimits.MaxFileBytes" />
+                        <input asp-for="Form.NewPrimaryImage" class="visually-hidden js-primary-image-input" type="file" accept=".jpg,.jpeg,.png,.webp" aria-describedby="primary-image-hint"
+                               data-max-file-bytes="@ImageUploadLimits.MaxFileBytes" data-max-file-size-label="@ImageUploadLimits.MaxFileSizeLabel" />
                         <label asp-for="Form.NewPrimaryImage" class="action-button action-button--secondary">
                             <svg class="icon icon--small" aria-hidden="true"><use href="#i-upload" /></svg>
                             Replace image
                         </label>
                     </div>
-                    <p class="image-hint" id="primary-image-hint">JPG, PNG or WebP. Max @ImageUploadLimits.MaxFileMiB MiB.</p>
+                    <p class="image-hint" id="primary-image-hint">JPG, PNG or WebP. Max @ImageUploadLimits.MaxFileSizeLabel.</p>
                     <span asp-validation-for="Form.NewPrimaryImage" class="text-danger"></span>
                     <span class="image-selection-name js-primary-image-name" role="status"></span>
                 </section>

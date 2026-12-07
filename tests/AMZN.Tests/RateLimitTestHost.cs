@@ -1,7 +1,7 @@
 using System.Net;
 using System.Reflection;
 using System.Security.Claims;
-using AMZN.Controllers;
+using AMZN.Controllers.Admin;
 using AMZN.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;

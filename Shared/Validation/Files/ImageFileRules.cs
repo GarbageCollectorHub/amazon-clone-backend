@@ -1,5 +1,7 @@
 ﻿
 
+using AMZN.Shared.Limits;
+
 namespace AMZN.Shared.Validation.Files
 {
 
@@ -41,7 +43,10 @@ namespace AMZN.Shared.Validation.Files
 
             if (file.Length > maxBytes)
             {
-                error = $"File is too large. Max {maxBytes} bytes";
+                string maxSize = maxBytes == ImageUploadLimits.MaxFileBytes
+                    ? ImageUploadLimits.MaxFileSizeLabel
+                    : $"{maxBytes} bytes";
+                error = $"File is too large. Max {maxSize}.";
                 return false;
             }
 

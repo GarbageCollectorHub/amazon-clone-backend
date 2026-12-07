@@ -1,6 +1,6 @@
 using System.Net;
 using System.Security.Claims;
-using AMZN.Controllers;
+using AMZN.Controllers.Admin;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;

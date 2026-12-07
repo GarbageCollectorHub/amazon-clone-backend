@@ -184,7 +184,7 @@ The application uses controller, service and repository layers in a single ASP.N
 [Design decisions](docs/DECISIONS.md) · [Deployment checks](docs/deployment-checks.md)
 
 ```text
-Controllers/     API endpoints and MVC controllers
+Controllers/     API endpoints in Api/, MVC admin controllers in Admin/
 Services/        Business logic and background processing
 Repositories/    Database queries and persistence
 Data/            Entities and EF Core model configuration
@@ -264,7 +264,7 @@ Run the tests from the project root:
 dotnet test AMZN.sln
 ```
 
-The tests cover image validation, shared limits across request models and EF Core, JWT handling, forwarded headers and request limits. HTTP tests also check shared counters, 429 responses and the 25 MiB request limit.
+The tests cover image validation, shared limits across request models and EF Core, JWT handling, forwarded headers and request limits. HTTP tests also check shared counters, 429 responses and the 25 MB request limit (26,214,400 bytes).
 
 Some HTTP tests start a local server to check the total request size. The default test run needs no SQL Server, Azure or secret settings. To run the SQL tests for the upload quota, pagination, checkout and promotions on Windows, install SQL Server LocalDB and set `AMZN_TEST_LOCALDB=1`. These tests use temporary databases, not the application database.
 
@@ -360,7 +360,7 @@ To enable uploads, set `ConnectionStrings:AzureStorage` to your Azure Storage co
 
 Catalog images use public blob URLs. The storage account must allow anonymous blob access. If you use an existing container, enable public read access for its blobs.
 
-Image uploads have a shared allowance of 500 MiB per UTC calendar month by default. Existing images stay available when the limit is reached. Use `ImageUploads:MonthlyLimitMiB` to change the allowance, or set `ImageUploads:Enabled` to `false` to pause new uploads.
+Image uploads have a shared allowance of 500 MB per UTC calendar month by default. Existing images stay available when the limit is reached. Use `ImageUploads:MonthlyLimitMiB` to change the allowance, or set `ImageUploads:Enabled` to `false` to pause new uploads.
 
 You can leave `AzureStorage` empty to explore the API and MVC pages without image uploads. If you try to upload an image, the app shows an error message. Browsing product lists does not require a server-side connection to Blob Storage.
 

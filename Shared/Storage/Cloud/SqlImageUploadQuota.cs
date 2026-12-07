@@ -1,5 +1,6 @@
 using AMZN.Data;
 using AMZN.Data.Entities;
+using AMZN.Shared.Limits;
 using Microsoft.EntityFrameworkCore;
 
 namespace AMZN.Services.Storage.Cloud;
@@ -10,10 +11,10 @@ public class SqlImageUploadQuota(
     public async Task<bool> TryReserveAsync(long bytes, CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bytes);
-        long limitMiB = configuration.GetValue<long>("ImageUploads:MonthlyLimitMiB", 500);
-        if (limitMiB <= 0 || limitMiB > long.MaxValue / (1024 * 1024))
+        long limitMegabytes = configuration.GetValue<long>("ImageUploads:MonthlyLimitMiB", 500);
+        if (limitMegabytes <= 0 || limitMegabytes > long.MaxValue / ImageUploadLimits.BytesPerMegabyte)
             throw new InvalidOperationException("ImageUploads:MonthlyLimitMiB must be a positive size.");
-        long limitBytes = limitMiB * 1024 * 1024;
+        long limitBytes = limitMegabytes * ImageUploadLimits.BytesPerMegabyte;
         if (bytes > limitBytes) return false;
 
         var now = timeProvider.GetUtcNow();

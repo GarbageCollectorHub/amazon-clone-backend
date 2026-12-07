@@ -9,7 +9,7 @@ public class ImageUploadFormTests
 {
     private const int FileLimitBytes = 5 * 1024 * 1024;
 
-    // Проверяем Data Annotations поля изображения в каждой форме: файл ровно 5 МиБ
+    // Проверяем Data Annotations поля изображения в каждой форме: файл ровно 5 MB
     // допустим, а файл на байт больше отклоняется. Другие поля формы здесь не проверяются.
     [Theory]
     [InlineData(typeof(ProductCreateFormModel), nameof(ProductCreateFormModel.PrimaryImage))]

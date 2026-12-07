@@ -60,8 +60,8 @@ public class ImageFileRulesTests
         Assert.NotEmpty(error);
     }
 
-    // Проверяем границы разрешённого размера: пустой файл и 5 МиБ + 1 байт должны отклоняться,
-    // а файл ровно 5 МиБ - приниматься. Это защищает от ошибки сравнения на границе лимита.
+    // Пустой файл и размер на байт больше лимита отклоняем; файл ровно в 5 MB принимаем.
+    // Для слишком большого файла сообщение должно содержать ту же единицу, что и подсказка формы.
     [Theory]
     [InlineData(0, false)]
     [InlineData(MaxBytes, true)]
@@ -72,5 +72,7 @@ public class ImageFileRulesTests
 
         Assert.Equal(expected, valid);
         Assert.Equal(expected, string.IsNullOrEmpty(error));
+        if (size > MaxBytes)
+            Assert.Equal("File is too large. Max 5 MB.", error);
     }
 }

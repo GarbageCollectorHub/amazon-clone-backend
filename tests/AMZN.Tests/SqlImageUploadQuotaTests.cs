@@ -31,9 +31,9 @@ public class SqlImageUploadQuotaTests
         Assert.False(await restartedQuota.TryReserveAsync(1));
     });
 
-    // Два независимых запроса одновременно резервируют по 300 МиБ, когда записи за месяц ещё нет.
+    // Два независимых запроса одновременно резервируют по 300 MB, когда записи за месяц ещё нет.
     // Каждый проходит отдельно, но вместе они превысили бы лимит. SQL должен принять ровно один,
-    // а следующий запрос на оставшиеся 200 МиБ должен пройти: отказ не расходует квоту.
+    // а следующий запрос на оставшиеся 200 MB должен пройти: отказ не расходует квоту.
     [LocalDbFact]
     public Task TryReserveAsync_ConcurrentFirstWritesCannotExceedQuota() => WithLocalDatabase(async services =>
     {

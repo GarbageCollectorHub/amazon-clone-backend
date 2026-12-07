@@ -72,7 +72,7 @@
                 && (!file.type || ["image/jpeg", "image/png", "image/webp"].includes(file.type.toLowerCase()))
                 && file.size > 0 && file.size <= maxFileBytes;
             if (!valid) {
-                fileName.textContent = `Choose a JPG, PNG or WebP image up to ${maxFileBytes / (1024 * 1024)} MiB.`;
+                fileName.textContent = `Choose a JPG, PNG or WebP image up to ${input.dataset.maxFileSizeLabel}.`;
                 fileName.classList.add("text-danger");
                 input.value = "";
                 resetPreview();

@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using AMZN.Controllers;
+using AMZN.Controllers.Admin;
 using AMZN.Data;
 using AMZN.Data.Entities;
 using AMZN.Models.Dashboard;

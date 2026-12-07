@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
-using AMZN.Controllers;
+using AMZN.Controllers.Admin;
 using AMZN.Data;
 using AMZN.Data.Entities;
 using AMZN.Models.Category;

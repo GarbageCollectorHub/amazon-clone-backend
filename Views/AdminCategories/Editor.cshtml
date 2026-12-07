@@ -1,3 +1,4 @@
+@using AMZN.Shared.Limits
 @model AMZN.Models.Category.CategoryEditorViewModel
 
 @{
@@ -61,7 +62,13 @@
                     }
                     <input asp-for="Form.Image" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp"
                            aria-describedby="category-image-hint" />
-                    <small id="category-image-hint" class="form-text">@(isEdit ? "Leave the field empty to keep the current image." : "JPG, PNG or WebP.")</small>
+                    <small id="category-image-hint" class="form-text">
+                        JPG, PNG or WebP. Max @ImageUploadLimits.MaxFileSizeLabel.
+                        @if (isEdit)
+                        {
+                            <text>Leave the field empty to keep the current image.</text>
+                        }
+                    </small>
                     <span asp-validation-for="Form.Image" class="text-danger"></span>
                 </div>
             </div>
