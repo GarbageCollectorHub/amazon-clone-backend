@@ -1,0 +1,43 @@
+.user-create-page {
+    max-width: 980px;
+    margin-inline: auto;
+}
+.user-create-panel {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) minmax(0, 3fr);
+    gap: 36px;
+}
+.user-create-roles {
+    min-inline-size: 0;
+    margin: 0;
+}
+.user-create-roles legend {
+    float: none;
+    margin-bottom: 8px;
+    font-size: 20px;
+    font-weight: 700;
+}
+.user-create-role {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    cursor: pointer;
+}
+.user-create-role + .user-create-role {
+    border-top: 1px solid var(--ui-border);
+}
+.user-create-role input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ui-accent);
+}
+.user-create-fields .form-grid:not(:first-child) {
+    grid-template-columns: 1fr;
+}
+@media (max-width: 767.98px) {
+    .user-create-panel {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}

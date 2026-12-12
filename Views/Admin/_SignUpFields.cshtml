@@ -1,4 +1,7 @@
 @model AMZN.Models.User.UserSignUpViewModel
+@{
+    bool isAdminCreate = ViewData["AdminCreateUser"] is true;
+}
 
 <div class="form-grid form-grid--2">
     <div class="field-group">
@@ -19,26 +22,35 @@
         <input asp-for="Form.Email" type="email" class="form-control" autocomplete="email" />
         <span asp-validation-for="Form.Email" class="text-danger"></span>
     </div>
-    <div class="field-group">
-        <label asp-for="Form.Role" class="form-label">Role</label>
-        <select asp-for="Form.Role" class="form-select">
-            <option value="User">User</option>
-            <option value="Admin">Admin</option>
-            <option value="Moderator">Moderator</option>
-        </select>
-        <span asp-validation-for="Form.Role" class="text-danger"></span>
-    </div>
+    @if (!isAdminCreate)
+    {
+        <div class="field-group">
+            <label asp-for="Form.Role" class="form-label">Role</label>
+            <select asp-for="Form.Role" class="form-select">
+                <option value="User">User</option>
+                <option value="Admin">Admin</option>
+                <option value="Moderator">Moderator</option>
+            </select>
+            <span asp-validation-for="Form.Role" class="text-danger"></span>
+        </div>
+    }
 </div>
 
 <div class="form-grid form-grid--2 mt-3">
     <div class="field-group">
         <label asp-for="Form.Password" class="form-label">Password</label>
-        <input asp-for="Form.Password" type="password" class="form-control" autocomplete="new-password" />
+        <div class="auth-password">
+            <input asp-for="Form.Password" type="password" class="form-control" autocomplete="new-password" />
+            <partial name="_PasswordToggle" model='Html.IdFor(m => m.Form.Password)' />
+        </div>
         <span asp-validation-for="Form.Password" class="text-danger"></span>
     </div>
     <div class="field-group">
         <label asp-for="Form.ConfirmPassword" class="form-label">Confirm password</label>
-        <input asp-for="Form.ConfirmPassword" type="password" class="form-control" autocomplete="new-password" />
+        <div class="auth-password">
+            <input asp-for="Form.ConfirmPassword" type="password" class="form-control" autocomplete="new-password" />
+            <partial name="_PasswordToggle" model='Html.IdFor(m => m.Form.ConfirmPassword)' />
+        </div>
         <span asp-validation-for="Form.ConfirmPassword" class="text-danger"></span>
     </div>
 </div>

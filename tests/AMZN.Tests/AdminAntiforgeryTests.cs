@@ -23,6 +23,7 @@ public class AdminAntiforgeryTests
     [InlineData("/Admin/DemoLogin")]
     [InlineData("/Admin/Logout")]
     [InlineData("/Admin/Register")]
+    [InlineData("/Admin/Users/Create")]
     [InlineData("/Admin/Categories/Create")]
     [InlineData("/Admin/Categories/Edit/11111111-1111-1111-1111-111111111111")]
     [InlineData("/Admin/Categories/Delete/11111111-1111-1111-1111-111111111111")]
@@ -59,6 +60,7 @@ public class AdminAntiforgeryTests
     // Страница кабинета открывается без токена. POST к REST API не требует токен от MVC-формы.
     [Theory]
     [InlineData("GET", "/Admin/Products/Create")]
+    [InlineData("GET", "/Admin/Users/Create")]
     [InlineData("POST", "/api/auth/login")]
     public async Task AdminGetAndApiPost_DoNotRequireMvcAntiforgeryToken(string method, string path)
     {
@@ -70,7 +72,7 @@ public class AdminAntiforgeryTests
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
-    // Обычный продавец не может открывать страницы управления категориями или отправлять их формы.
+    // Обычный продавец не может открывать административные страницы или отправлять их формы.
     // Тест проверяет ограничения на сервере, не полагаясь на скрытые ссылки в боковом меню.
     [Theory]
     [InlineData("GET", "/Admin/Categories")]
@@ -79,7 +81,9 @@ public class AdminAntiforgeryTests
     [InlineData("POST", "/Admin/Categories/Create")]
     [InlineData("POST", "/Admin/Categories/Edit/11111111-1111-1111-1111-111111111111")]
     [InlineData("POST", "/Admin/Categories/Delete/11111111-1111-1111-1111-111111111111")]
-    public async Task CategoryManagement_RequiresAdminRole(string method, string path)
+    [InlineData("GET", "/Admin/Users/Create")]
+    [InlineData("POST", "/Admin/Users/Create")]
+    public async Task AdminPages_RequireAdminRole(string method, string path)
     {
         using var server = CreateServer(role: "User");
         using var client = server.CreateClient();

@@ -62,7 +62,7 @@
             {
                 <div class="sidebar-group" role="group" aria-labelledby="sidebar-admin-title">
                     <p class="sidebar-group__title" id="sidebar-admin-title">Admin</p>
-                    <a class="sidebar-link@(Active("Admin", "SignUp"))" asp-controller="Admin" asp-action="SignUp" aria-current="@(Active("Admin", "SignUp") != "" ? "page" : null)">
+                    <a class="sidebar-link@(Active("AdminUsers", "Create"))" asp-controller="AdminUsers" asp-action="Create" aria-current="@(Active("AdminUsers", "Create") != "" ? "page" : null)">
                         <svg class="icon" aria-hidden="true"><use href="#i-user" /></svg>
                         Add user
                     </a>

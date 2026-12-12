@@ -1,15 +1,16 @@
 (function () {
-    const password = document.getElementById("auth-password");
-    const toggle = document.querySelector(".auth-password__toggle");
-    if (password && toggle) {
+    document.querySelectorAll(".auth-password__toggle").forEach(toggle => {
+        const password = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (!password) return;
+
         function setPasswordVisible(visible) {
             password.type = visible ? "text" : "password";
             toggle.setAttribute("aria-pressed", String(visible));
         }
         toggle.hidden = false;
         toggle.addEventListener("click", () => setPasswordVisible(password.type === "password"));
-        document.getElementById("authModal")?.addEventListener("hide.bs.modal", () => setPasswordVisible(false));
-    }
+        toggle.closest(".modal")?.addEventListener("hide.bs.modal", () => setPasswordVisible(false));
+    });
 
     const placeholder = document.body.dataset.imagePlaceholder;
     function usePlaceholder(image) {

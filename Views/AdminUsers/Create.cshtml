@@ -1,0 +1,45 @@
+@model AMZN.Models.User.UserSignUpViewModel
+@{
+    ViewData["Title"] = "Add user";
+    ViewData["AdminCreateUser"] = true;
+    string[] roles = ["User", "Moderator", "Admin"];
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/css/admin-users.css" asp-append-version="true" />
+}
+
+<div class="management-page user-create-page">
+    <div class="management-page__header">
+        <div>
+            <h1 class="management-page__title">Add user</h1>
+            <p class="management-page__subtitle">Create a user and assign a role.</p>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <div class="panel user-create-panel">
+            <fieldset class="user-create-roles">
+                <legend>Role</legend>
+                @foreach (string role in roles)
+                {
+                    string roleId = $"user-role-{role.ToLowerInvariant()}";
+                    <label class="user-create-role" for="@roleId">
+                        <input asp-for="Form.Role" type="radio" id="@roleId" value="@role" />
+                        @role
+                    </label>
+                }
+                <span asp-validation-for="Form.Role" class="text-danger"></span>
+            </fieldset>
+
+            <div class="user-create-fields">
+                <partial name="~/Views/Admin/_SignUpFields.cshtml" model="Model" />
+                <div class="action-bar">
+                    <button type="submit" class="action-button action-button--primary">Add user</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
