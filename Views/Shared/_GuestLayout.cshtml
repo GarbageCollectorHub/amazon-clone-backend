@@ -1,0 +1,21 @@
+@{
+    Layout = "_BaseLayout";
+}
+@section Styles
+{
+    <link rel="stylesheet" href="~/css/sign-in.css" asp-append-version="true" />
+}
+@section Scripts
+{
+    <script src="~/js/dashboard-status.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+}
+<header class="sign-in-header">
+    <a class="brand" asp-controller="Home" asp-action="Index" aria-label="AMZN home">
+        AMZN<span class="brand-mark" aria-hidden="true"></span>
+    </a>
+    <partial name="_ThemeToggle" />
+    @await RenderSectionAsync("GuestHeaderActions", required: false)
+</header>
+@RenderBody()
+<partial name="_SystemStatus" />

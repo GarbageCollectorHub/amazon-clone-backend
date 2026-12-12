@@ -1,20 +1,15 @@
 @{
-    Layout = "_BaseLayout";
+    Layout = "_GuestLayout";
     ViewData["Title"] = "Sign in";
 }
-@section Styles
+@section GuestHeaderActions
 {
-    <link rel="stylesheet" href="~/css/sign-in.css" asp-append-version="true" />
+    <a class="action-button action-button--secondary" asp-controller="Admin" asp-action="SignUp">Register</a>
 }
 @section Scripts
 {
-    <script src="~/js/dashboard-status.js" asp-append-version="true" defer></script>
+    <script src="~/js/demo-login.js" asp-append-version="true" defer></script>
 }
-<header class="sign-in-header">
-    <span class="brand">AMZN<span class="brand-mark" aria-hidden="true"></span></span>
-    <partial name="_ThemeToggle" />
-    <a class="action-button action-button--secondary" asp-controller="Admin" asp-action="SignUp">Register</a>
-</header>
 <main class="sign-in-panel" id="main-content" tabindex="-1">
     <svg class="sign-in-icon icon" viewBox="0 0 48 40" aria-hidden="true">
         <path d="M2 38V12L24 2l22 10v26H2Zm6 0V16h32v22M8 20h32M8 24h32" />
@@ -39,4 +34,3 @@
         <span class="auth-submit__label">Sign in</span>
     </button>
 </main>
-<partial name="_SystemStatus" />

@@ -52,6 +52,13 @@ body::before {
         /* Leave more of the available space below the form on tall screens. */
         grid-template-rows: auto 2fr auto 3fr auto;
     }
+    .sign-in-header .brand {
+        font-size: clamp(40px, calc(24px + 1.25vw), 64px);
+    }
+    .sign-in-header .brand-mark {
+        width: .475em;
+        height: .475em;
+    }
     .sign-in-panel {
         grid-row: 3;
     }
@@ -112,6 +119,35 @@ body::before {
 }
 [data-bs-theme="dark"] .sign-in-panel .form-control {
     background: var(--ui-soft);
+}
+.registration-panel {
+    width: min(100% - 40px, 560px);
+}
+.registration-panel h1 {
+    text-align: left;
+}
+.registration-panel .registration-contact {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+.registration-panel .form-select {
+    min-height: 46px;
+}
+.registration-submit {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 24px;
+}
+.registration-sign-in {
+    margin: 14px 0 0;
+    text-align: center;
+    color: var(--ui-muted);
+}
+.registration-sign-in a {
+    color: var(--bs-link-color);
+}
+.registration-sign-in a:hover {
+    color: var(--bs-link-hover-color);
 }
 .dashboard-status, .dashboard-status dl, .dashboard-status__actions, .dashboard-status__row {
     display: flex;

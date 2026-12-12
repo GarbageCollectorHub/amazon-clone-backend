@@ -1,0 +1,44 @@
+@model AMZN.Models.User.UserSignUpViewModel
+
+<div class="form-grid form-grid--2">
+    <div class="field-group">
+        <label asp-for="Form.FirstName" class="form-label">First name</label>
+        <input asp-for="Form.FirstName" class="form-control" autocomplete="given-name" />
+        <span asp-validation-for="Form.FirstName" class="text-danger"></span>
+    </div>
+    <div class="field-group">
+        <label asp-for="Form.LastName" class="form-label">Last name</label>
+        <input asp-for="Form.LastName" class="form-control" autocomplete="family-name" />
+        <span asp-validation-for="Form.LastName" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="form-grid form-grid--2 registration-contact mt-3">
+    <div class="field-group">
+        <label asp-for="Form.Email" class="form-label">Email</label>
+        <input asp-for="Form.Email" type="email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Form.Email" class="text-danger"></span>
+    </div>
+    <div class="field-group">
+        <label asp-for="Form.Role" class="form-label">Role</label>
+        <select asp-for="Form.Role" class="form-select">
+            <option value="User">User</option>
+            <option value="Admin">Admin</option>
+            <option value="Moderator">Moderator</option>
+        </select>
+        <span asp-validation-for="Form.Role" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="form-grid form-grid--2 mt-3">
+    <div class="field-group">
+        <label asp-for="Form.Password" class="form-label">Password</label>
+        <input asp-for="Form.Password" type="password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Form.Password" class="text-danger"></span>
+    </div>
+    <div class="field-group">
+        <label asp-for="Form.ConfirmPassword" class="form-label">Confirm password</label>
+        <input asp-for="Form.ConfirmPassword" type="password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Form.ConfirmPassword" class="text-danger"></span>
+    </div>
+</div>
