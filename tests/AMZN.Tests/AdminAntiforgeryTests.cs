@@ -27,7 +27,7 @@ public class AdminAntiforgeryTests
     [InlineData("/Admin/Categories/Create")]
     [InlineData("/Admin/Categories/Edit/11111111-1111-1111-1111-111111111111")]
     [InlineData("/Admin/Categories/Delete/11111111-1111-1111-1111-111111111111")]
-    [InlineData("/Admin/AddPromotion")]
+    [InlineData("/Admin/AddDiscount")]
     [InlineData("/Admin/Brands/Create")]
     [InlineData("/Admin/Brands/Delete/11111111-1111-1111-1111-111111111111")]
     [InlineData("/Admin/Products/Create")]

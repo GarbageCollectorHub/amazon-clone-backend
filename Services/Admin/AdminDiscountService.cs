@@ -1,36 +1,36 @@
 ﻿using AMZN.Data.Entities;
-using AMZN.Models.Promotions;
-using AMZN.Repositories.Promotions;
+using AMZN.Models.Discounts;
+using AMZN.Repositories.Discounts;
 using AMZN.Repositories.Categories;
 using AMZN.Repositories.Products;
 using AMZN.Shared.Transactions;
 
 namespace AMZN.Services.Admin;
 
-public class AdminPromotionService
+public class AdminDiscountService
 {
-    private readonly IPromotionRepository _promotions;
+    private readonly IDiscountRepository _discounts;
     private readonly IProductRepository _products;
     private readonly ICategoryRepository _categories;
     private readonly ITransactionManager _transactionManager;
-    public AdminPromotionService(
-        IPromotionRepository promotions,
+    public AdminDiscountService(
+        IDiscountRepository discounts,
         IProductRepository products,
         ICategoryRepository categories,
         ITransactionManager transactionManager)
     {
-        _promotions = promotions;
+        _discounts = discounts;
         _products = products;
         _categories = categories;
         _transactionManager = transactionManager;
     }
 
-    public async Task<Dictionary<string, string>> AddPromotionAsync(PromotionFormModel formModel)
+    public async Task<Dictionary<string, string>> AddDiscountAsync(DiscountFormModel formModel)
     {
         string name = formModel.Name.Trim();
         string target = formModel.ProductTitle.Trim();
         Dictionary<string, string> errors = new();
-        if (await _promotions.NameExistsAsync(name))
+        if (await _discounts.NameExistsAsync(name))
             errors.Add(nameof(formModel.Name), "Name already taken");
         if (formModel.ApplyTo == "product" && !await _products.TitleExistsAsync(target))
             errors.Add(nameof(formModel.ProductTitle), "Product does not exist");
@@ -39,7 +39,7 @@ public class AdminPromotionService
         if (errors.Count > 0)
             return errors;
 
-        Promotion promotion = new()
+        Discount discount = new()
         {
             Id = Guid.NewGuid(),
             Name = name,
@@ -53,36 +53,36 @@ public class AdminPromotionService
         await _transactionManager.ExecuteAsync(async () =>
         {
             if (formModel.ApplyTo == "product")
-                await _promotions.AddProductPromotionAsync(promotion);
+                await _discounts.AddProductDiscountAsync(discount);
             else
-                await _promotions.AddCategoryPromotionAsync(promotion);
+                await _discounts.AddCategoryDiscountAsync(discount);
 
-            if (IsValid(promotion, DateTime.UtcNow))
-                await _promotions.ApplyDiscountAsync(promotion);
+            if (IsValid(discount, DateTime.UtcNow))
+                await _discounts.ApplyDiscountAsync(discount);
         });
         return errors;
     }
 
-    public Task CheckPromotionsValidityAsync()
+    public Task CheckDiscountsValidityAsync()
     {
         return _transactionManager.ExecuteAsync(async () =>
         {
             DateTime now = DateTime.UtcNow;
-            var promotionsToRemove = await _promotions.GetAppliedPromotionsOutsideScheduleAsync(now);
+            var discountsToRemove = await _discounts.GetAppliedDiscountsOutsideScheduleAsync(now);
 
-            foreach (var promotion in promotionsToRemove)
-                await _promotions.RemoveDiscountAsync(promotion);
+            foreach (var discount in discountsToRemove)
+                await _discounts.RemoveDiscountAsync(discount);
 
             // Снятие акции возвращает исходную цену. Применяем активные скидки заново,
             // чтобы сохранить их на товарах, где акции пересекались.
-            var promotionsToApply = await _promotions.GetActivePromotionsAsync(now, includeApplied: promotionsToRemove.Count > 0);
-            foreach (var promotion in promotionsToApply)
-                await _promotions.ApplyDiscountAsync(promotion);
+            var discountsToApply = await _discounts.GetActiveDiscountsAsync(now, includeApplied: discountsToRemove.Count > 0);
+            foreach (var discount in discountsToApply)
+                await _discounts.ApplyDiscountAsync(discount);
         });
     }
 
-    private static bool IsValid(Promotion promotion, DateTime now)
+    private static bool IsValid(Discount discount, DateTime now)
     {
-        return promotion.StartDate <= now && now < promotion.EndDate;
+        return discount.StartDate <= now && now < discount.EndDate;
     }
 }

@@ -10,10 +10,10 @@ public static class CatalogLimits
     public const int CategoryDescriptionMinLength = 2;
     public const int CategoryDescriptionMaxLength = 100;
 
-    public const int PromotionNameMinLength = 2;
-    public const int PromotionNameMaxLength = 20;
-    public const int PromotionDescriptionMinLength = 2;
-    public const int PromotionDescriptionMaxLength = 100;
+    public const int DiscountNameMinLength = 2;
+    public const int DiscountNameMaxLength = 20;
+    public const int DiscountDescriptionMinLength = 2;
+    public const int DiscountDescriptionMaxLength = 100;
     public const int DiscountPercentMin = 1;
     public const int DiscountPercentMax = 99;
 

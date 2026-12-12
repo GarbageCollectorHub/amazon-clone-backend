@@ -2,7 +2,7 @@
 
 This diagram is a snapshot of the SQL Server schema `AMZN` before `ImageUploadUsage` was added for the monthly image upload quota. The snapshot has 20 application tables, 125 columns and 27 foreign keys. EF Core's migration-history table is not shown.
 
-The layout follows the application's main areas: catalog and promotions on the left, ratings and Q&A in the center, accounts and orders on the right.
+The layout follows the application's main areas: catalog and discounts on the left, ratings and Q&A in the center, accounts and orders on the right.
 
 [![SQL Server database diagram](images/database-schema.png)](images/database-schema.svg)
 

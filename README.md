@@ -24,7 +24,7 @@ I also built the MVC product editor and integrated Azure Blob Storage for produc
 
 ### MVC admin panel (this repository)
 
-The Razor MVC panel is part of the backend. Sellers can manage their own listings; admins can also manage brands, categories and promotions.
+The Razor MVC panel is part of the backend. Sellers can manage their own listings; admins can also manage brands, categories and discounts.
 
 #### Management dashboard
 
@@ -165,8 +165,8 @@ Click any preview to open the full-size screenshot.
 - Product questions and answers with seller-response identification.
 - User profiles, delivery addresses, and demo payment-method records.
 - Shopping cart, order creation, confirmation, cancellation, and order history.
-- MVC management pages for products, categories, brands, and promotions, with light and dark themes.
-- Promotion date checks at startup, with optional periodic checks.
+- MVC management pages for products, categories, brands, and discounts, with light and dark themes.
+- Discount date checks at startup, with optional periodic checks.
 
 ### MVC management interface
 
@@ -226,7 +226,7 @@ The diagram shows the SQL Server schema before the image upload usage table was 
 
 Question previews show up to three answers per question. The database query handles sorting and the three-answer limit.
 
-A background service checks promotion dates once when the application starts. Set `Promotions:EnablePeriodicChecks` to `true` to repeat the check every minute while the application is running. The service applies or removes discounts based on their start and end dates.
+A background service checks discount dates once when the application starts. Set `Discounts:EnablePeriodicChecks` to `true` to repeat the check every minute while the application is running. The service applies or removes discounts based on their start and end dates.
 
 ## API explorer
 
@@ -266,7 +266,7 @@ dotnet test AMZN.sln
 
 The tests cover image validation, shared limits across request models and EF Core, JWT handling, forwarded headers and request limits. HTTP tests also check shared counters, 429 responses and the 25 MB request limit (26,214,400 bytes).
 
-Some HTTP tests start a local server to check the total request size. The default test run needs no SQL Server, Azure or secret settings. To run the SQL tests for the upload quota, pagination, checkout and promotions on Windows, install SQL Server LocalDB and set `AMZN_TEST_LOCALDB=1`. These tests use temporary databases, not the application database.
+Some HTTP tests start a local server to check the total request size. The default test run needs no SQL Server, Azure or secret settings. To run the SQL tests for the upload quota, pagination, checkout and discounts on Windows, install SQL Server LocalDB and set `AMZN_TEST_LOCALDB=1`. These tests use temporary databases, not the application database.
 
 See [deployment checks](docs/deployment-checks.md) for the manual IP and rate-limit check after publishing.
 

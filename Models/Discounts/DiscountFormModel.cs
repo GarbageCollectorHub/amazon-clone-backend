@@ -1,14 +1,14 @@
 using System.ComponentModel.DataAnnotations;
 using AMZN.Shared.Limits;
 
-namespace AMZN.Models.Promotions;
+namespace AMZN.Models.Discounts;
 
-public class PromotionFormModel : IValidatableObject
+public class DiscountFormModel : IValidatableObject
 {
     [Required(ErrorMessage = "Name is required")]
-    [StringLength(CatalogLimits.PromotionNameMaxLength, MinimumLength = CatalogLimits.PromotionNameMinLength, ErrorMessage = "Name must be between {2} and {1} characters")]
+    [StringLength(CatalogLimits.DiscountNameMaxLength, MinimumLength = CatalogLimits.DiscountNameMinLength, ErrorMessage = "Name must be between {2} and {1} characters")]
     public string Name { get; set; } = null!;
-    [StringLength(CatalogLimits.PromotionDescriptionMaxLength, MinimumLength = CatalogLimits.PromotionDescriptionMinLength, ErrorMessage = "Description must be between {2} and {1} characters")]
+    [StringLength(CatalogLimits.DiscountDescriptionMaxLength, MinimumLength = CatalogLimits.DiscountDescriptionMinLength, ErrorMessage = "Description must be between {2} and {1} characters")]
     public string? Description { get; set; } = null!;
     [Required(ErrorMessage = "Application type is required")]
     [RegularExpression("^(product|category)$", ErrorMessage = "Application type is not valid")]

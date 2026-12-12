@@ -20,7 +20,7 @@ Sign in or create an account to manage products. System status shows whether the
 
 ## Dashboard
 
-After sign-in, sellers can see their product count and what needs restocking. Admins also see counts for brands, categories and promotions.
+After sign-in, sellers can see their product count and what needs restocking. Admins also see counts for brands, categories and discounts.
 
 <a href="images/admin-dashboard-dark.png"><img src="images/admin-dashboard-dark.png" alt="Signed-in admin dashboard with catalog counts, low-stock products and Restock actions" width="1000"></a>
 

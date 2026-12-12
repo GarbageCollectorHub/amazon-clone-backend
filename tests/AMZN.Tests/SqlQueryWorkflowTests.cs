@@ -1,13 +1,13 @@
 using System.Data.SqlTypes;
 using AMZN.Data;
 using AMZN.Data.Entities;
-using AMZN.Models.Promotions;
+using AMZN.Models.Discounts;
 using AMZN.Repositories.Carts;
 using AMZN.Repositories.Categories;
 using AMZN.Repositories.Orders;
 using AMZN.Repositories.Products;
 using AMZN.Repositories.Products.Queries;
-using AMZN.Repositories.Promotions;
+using AMZN.Repositories.Discounts;
 using AMZN.Repositories.Users;
 using AMZN.Services.Admin;
 using AMZN.Services.Carts;
@@ -185,19 +185,19 @@ public class SqlQueryWorkflowTests
     // У товара одновременно действуют скидка категории и собственная скидка. Когда скидка категории
     // заканчивается, остальные товары возвращаются к исходной цене, а активная скидка товара сохраняется.
     [LocalDbFact]
-    public Task Promotions_ExpiredCategoryDiscountDoesNotRemoveActiveProductDiscount()
+    public Task Discounts_ExpiredCategoryDiscountDoesNotRemoveActiveProductDiscount()
     {
         return WithDatabaseAsync(async (db, _, products) =>
         {
-            var promotions = new AdminPromotionService(new PromotionRepository(db), new ProductRepository(db),
+            var discounts = new AdminDiscountService(new DiscountRepository(db), new ProductRepository(db),
                 new CategoryRepository(db), new EfTransactionManager(db));
             DateTime now = DateTime.UtcNow;
-            Assert.Empty(await promotions.AddPromotionAsync(new PromotionFormModel
+            Assert.Empty(await discounts.AddDiscountAsync(new DiscountFormModel
             {
                 Name = "Category offer", ApplyTo = "category", ProductTitle = "Tablets",
                 DiscountPercent = 10, StartDate = now.AddDays(-2), EndDate = now.AddDays(1)
             }));
-            Assert.Empty(await promotions.AddPromotionAsync(new PromotionFormModel
+            Assert.Empty(await discounts.AddDiscountAsync(new DiscountFormModel
             {
                 Name = "Product offer", ApplyTo = "product", ProductTitle = products[0].Title,
                 DiscountPercent = 20, StartDate = now.AddDays(-1), EndDate = now.AddDays(2)
@@ -205,10 +205,10 @@ public class SqlQueryWorkflowTests
             Assert.Equal(80m, await PriceAsync(products[0].Id));
             Assert.Equal(90m, await PriceAsync(products[1].Id));
 
-            await db.Promotions.Where(p => p.Name == "Category offer")
+            await db.Discounts.Where(p => p.Name == "Category offer")
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.EndDate, now.AddDays(-1)));
             db.ChangeTracker.Clear();
-            await promotions.CheckPromotionsValidityAsync();
+            await discounts.CheckDiscountsValidityAsync();
             Assert.Equal(80m, await PriceAsync(products[0].Id));
             Assert.Equal(100m, await PriceAsync(products[1].Id));
 

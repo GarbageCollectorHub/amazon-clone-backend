@@ -1,6 +1,6 @@
 ﻿namespace AMZN.Data.Entities;
 
-public class Promotion
+public class Discount
 {
     public Guid Id { get; set; }
     //public Guid ProductId { get; set; }

@@ -46,7 +46,7 @@ public class AdminCategoryService
             var allChildren = childrenByParent[category.Id];
             var children = allChildren.Where(child => !visited.Contains(child.Id)).ToList();
             int index = rows.Count;
-            string? deleteBlock = GetDeleteBlockReason(allChildren.Any(), category.DirectProductCount > 0, category.HasPromotions);
+            string? deleteBlock = GetDeleteBlockReason(allChildren.Any(), category.DirectProductCount > 0, category.HasDiscounts);
             rows.Add(new CategoryTreeRow(category.Id, displayParentId, category.Name, category.ImageUrl, category.CreatedAt,
                 category.DirectProductCount, children.Count > 0, branchLines, deleteBlock));
 
@@ -210,7 +210,7 @@ public class AdminCategoryService
                     return "This category no longer exists.";
 
                 string? blockReason = GetDeleteBlockReason(dependencies.HasChildren, dependencies.HasProducts,
-                    dependencies.HasPromotions);
+                    dependencies.HasDiscounts);
                 if (blockReason != null)
                     return blockReason;
 
@@ -269,14 +269,14 @@ public class AdminCategoryService
         return new CategorySaveResult { FieldErrors = new Dictionary<string, string> { [field] = message } };
     }
 
-    private static string? GetDeleteBlockReason(bool hasChildren, bool hasProducts, bool hasPromotions)
+    private static string? GetDeleteBlockReason(bool hasChildren, bool hasProducts, bool hasDiscounts)
     {
         if (hasChildren)
             return "Move or remove the subcategories before deleting this category.";
         if (hasProducts)
             return "Move the products to another category before deleting this category.";
-        if (hasPromotions)
-            return "This category cannot be deleted because it is linked to a promotion.";
+        if (hasDiscounts)
+            return "This category cannot be deleted because it is linked to a discount.";
 
         return null;
     }

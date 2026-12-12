@@ -22,7 +22,7 @@ public class AdminCategoryRepository
             .ThenBy(category => category.Id)
             .Select(category => new CatalogRow(category.Id, category.ParentId, category.Name, category.ImageUrl,
                 category.CreatedAt, category.Products.Count,
-                _db.CategoryPromotions.Any(link => link.CategoryId == category.Id)))
+                _db.CategoryDiscounts.Any(link => link.CategoryId == category.Id)))
             .ToListAsync(ct);
     }
 
@@ -52,7 +52,7 @@ public class AdminCategoryRepository
             .Select(category => new DeleteDependencies(
                 _db.Categories.Any(child => child.ParentId == category.Id),
                 category.Products.Any(),
-                _db.CategoryPromotions.Any(link => link.CategoryId == category.Id)))
+                _db.CategoryDiscounts.Any(link => link.CategoryId == category.Id)))
             .SingleOrDefaultAsync(ct);
     }
 
@@ -82,7 +82,7 @@ public class AdminCategoryRepository
     }
 
     public sealed record CatalogRow(Guid Id, Guid? ParentId, string Name, string? ImageUrl, DateTime CreatedAt,
-        int DirectProductCount, bool HasPromotions);
+        int DirectProductCount, bool HasDiscounts);
 
-    public sealed record DeleteDependencies(bool HasChildren, bool HasProducts, bool HasPromotions);
+    public sealed record DeleteDependencies(bool HasChildren, bool HasProducts, bool HasDiscounts);
 }

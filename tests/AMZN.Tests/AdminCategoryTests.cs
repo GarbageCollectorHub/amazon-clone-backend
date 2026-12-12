@@ -43,7 +43,7 @@ public class AdminCategoryTests
             Assert.Equal("", rows[4].ImageUrl);
             Assert.Equal(catalog.Laptops.Id, rows[3].ParentId);
             Assert.Equal(new[] { true, false }, rows[3].BranchLines);
-            Assert.Contains("promotion", rows[0].DeleteBlockReason);
+            Assert.Contains("discount", rows[0].DeleteBlockReason);
             Assert.Contains("subcategories", rows[1].DeleteBlockReason);
             Assert.Contains("products", rows[3].DeleteBlockReason);
             Assert.Null(rows[4].DeleteBlockReason);
@@ -345,12 +345,12 @@ public class AdminCategoryTests
         {
             Assert.Contains("subcategories", await service.DeleteAsync(catalog.Electronics.Id, default));
             Assert.Contains("products", await service.DeleteAsync(catalog.Gaming.Id, default));
-            Assert.Contains("promotion", await service.DeleteAsync(catalog.Accessories.Id, default));
+            Assert.Contains("discount", await service.DeleteAsync(catalog.Accessories.Id, default));
             Assert.Null(await service.DeleteAsync(catalog.Tablets.Id, default));
 
             Assert.Equal(4, await db.Categories.CountAsync());
             Assert.Equal(2, await db.Products.CountAsync());
-            Assert.Equal(1, await db.CategoryPromotions.CountAsync());
+            Assert.Equal(1, await db.CategoryDiscounts.CountAsync());
             Assert.False(await db.Categories.AnyAsync(category => category.Id == catalog.Tablets.Id));
         });
     }
@@ -376,10 +376,10 @@ public class AdminCategoryTests
                 CurrentPrice = 500m, StockQuantity = 1, PrimaryImageUrl = "/laptop.jpg" },
                 new Product { Title = "Camera", Category = electronics, Seller = seller, Brand = brand,
                     CurrentPrice = 100m, StockQuantity = 1, PrimaryImageUrl = "/camera.jpg" });
-            db.CategoryPromotions.Add(new CategoryPromotion
+            db.CategoryDiscounts.Add(new CategoryDiscount
             {
                 Category = accessories,
-                Promotion = new Promotion
+                Discount = new Discount
                 {
                     Name = "Accessories offer", ProductTitle = accessories.Name, DiscountPercent = 10,
                     StartDate = DateTime.UtcNow, EndDate = DateTime.UtcNow.AddDays(1)

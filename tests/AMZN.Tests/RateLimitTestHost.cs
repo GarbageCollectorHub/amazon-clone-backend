@@ -72,7 +72,7 @@ internal sealed class RateLimitTestHost : IDisposable
                     MapAction(CategoryEditPath, typeof(AdminCategoriesController), "Edit");
                     MapAction(CategoryDeletePath, typeof(AdminCategoriesController), "Delete");
                     MapAction("/Admin/Brands/Create", typeof(AdminBrandsController), "Create");
-                    MapAction("/Admin/AddPromotion", typeof(AdminController), "AddPromotion");
+                    MapAction("/Admin/AddDiscount", typeof(AdminController), "AddDiscount");
                     MapAction("/Admin/Products/Delete/11111111-1111-1111-1111-111111111111", typeof(AdminProductsController), "Delete");
                     MapAction("/api/auth/me", typeof(ApiAuthController), "Me", isPost: false);
                     MapAction("/Admin/Products/Create", typeof(AdminProductsController), "Create", isPost: false);

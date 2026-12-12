@@ -1,6 +1,6 @@
 using AMZN.DTOs.Auth;
 using AMZN.Extensions;
-using AMZN.Models.Promotions;
+using AMZN.Models.Discounts;
 using AMZN.Models.User;
 using AMZN.Services.Admin;
 using AMZN.Services.Auth;
@@ -18,18 +18,18 @@ public class AdminController : Controller
     private readonly IAuthService _authService;
     private readonly ILogger<AdminController> _logger;
     private readonly AdminUserService _adminUserService;
-    private readonly AdminPromotionService _adminPromotionService;
+    private readonly AdminDiscountService _adminDiscountService;
 
     public AdminController(
         IAuthService authService,
         ILogger<AdminController> logger,
         AdminUserService adminUserService,
-        AdminPromotionService adminPromotionService)
+        AdminDiscountService adminDiscountService)
     {
         _authService = authService;
         _logger = logger;
         _adminUserService = adminUserService;
-        _adminPromotionService = adminPromotionService;
+        _adminDiscountService = adminDiscountService;
     }
 
     public IActionResult SignUp()
@@ -130,28 +130,28 @@ public class AdminController : Controller
     }
 
     [Authorize(Roles = "Admin")]
-    public IActionResult Promotions()
+    public IActionResult Discounts()
     {
-        PromotionViewModel viewModel = new();
+        DiscountViewModel viewModel = new();
         return View(viewModel);
     }
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
     [EnableRateLimiting(RateLimitingExtensions.CatalogWritesPolicy)]
-    public async Task<IActionResult> AddPromotion([Bind(Prefix = "Form")] PromotionFormModel form)
+    public async Task<IActionResult> AddDiscount([Bind(Prefix = "Form")] DiscountFormModel form)
     {
         if (ModelState.IsValid)
         {
-            AddFormErrors(await _adminPromotionService.AddPromotionAsync(form));
+            AddFormErrors(await _adminDiscountService.AddDiscountAsync(form));
             if (ModelState.IsValid)
             {
-                TempData["Success"] = "Promotion added successfully!";
-                return RedirectToAction(nameof(Promotions));
+                TempData["Success"] = "Discount added successfully!";
+                return RedirectToAction(nameof(Discounts));
             }
         }
 
-        return View("Promotions", new PromotionViewModel { Form = form });
+        return View("Discounts", new DiscountViewModel { Form = form });
     }
 
     private void AddFormErrors(Dictionary<string, string> errors)

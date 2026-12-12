@@ -119,7 +119,7 @@ namespace AMZN.Migrations
                     b.ToTable("Categories", "AMZN");
                 });
 
-            modelBuilder.Entity("AMZN.Data.Entities.CategoryPromotion", b =>
+            modelBuilder.Entity("AMZN.Data.Entities.CategoryDiscount", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -128,16 +128,16 @@ namespace AMZN.Migrations
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("PromotionId")
+                    b.Property<Guid>("DiscountId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("PromotionId");
+                    b.HasIndex("DiscountId");
 
-                    b.ToTable("CategoryPromotions", "AMZN");
+                    b.ToTable("CategoryDiscounts", "AMZN");
                 });
 
             modelBuilder.Entity("AMZN.Data.Entities.DeletedUser", b =>
@@ -447,7 +447,7 @@ namespace AMZN.Migrations
                         });
                 });
 
-            modelBuilder.Entity("AMZN.Data.Entities.ProductPromotion", b =>
+            modelBuilder.Entity("AMZN.Data.Entities.ProductDiscount", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -456,16 +456,16 @@ namespace AMZN.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("PromotionId")
+                    b.Property<Guid>("DiscountId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId");
 
-                    b.HasIndex("PromotionId");
+                    b.HasIndex("DiscountId");
 
-                    b.ToTable("ProductPromotions", "AMZN");
+                    b.ToTable("ProductDiscounts", "AMZN");
                 });
 
             modelBuilder.Entity("AMZN.Data.Entities.ProductQuestion", b =>
@@ -600,7 +600,7 @@ namespace AMZN.Migrations
                     b.ToTable("ProductReviews", "AMZN");
                 });
 
-            modelBuilder.Entity("AMZN.Data.Entities.Promotion", b =>
+            modelBuilder.Entity("AMZN.Data.Entities.Discount", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -634,7 +634,7 @@ namespace AMZN.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Promotions", "AMZN");
+                    b.ToTable("Discounts", "AMZN");
                 });
 
             modelBuilder.Entity("AMZN.Data.Entities.User", b =>
@@ -749,7 +749,7 @@ namespace AMZN.Migrations
                     b.Navigation("ParentCategory");
                 });
 
-            modelBuilder.Entity("AMZN.Data.Entities.CategoryPromotion", b =>
+            modelBuilder.Entity("AMZN.Data.Entities.CategoryDiscount", b =>
                 {
                     b.HasOne("AMZN.Data.Entities.Category", "Category")
                         .WithMany()
@@ -757,15 +757,15 @@ namespace AMZN.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("AMZN.Data.Entities.Promotion", "Promotion")
+                    b.HasOne("AMZN.Data.Entities.Discount", "Discount")
                         .WithMany()
-                        .HasForeignKey("PromotionId")
+                        .HasForeignKey("DiscountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Category");
 
-                    b.Navigation("Promotion");
+                    b.Navigation("Discount");
                 });
 
             modelBuilder.Entity("AMZN.Data.Entities.DeliveryAddress", b =>
@@ -864,7 +864,7 @@ namespace AMZN.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("AMZN.Data.Entities.ProductPromotion", b =>
+            modelBuilder.Entity("AMZN.Data.Entities.ProductDiscount", b =>
                 {
                     b.HasOne("AMZN.Data.Entities.Product", "Product")
                         .WithMany()
@@ -872,15 +872,15 @@ namespace AMZN.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("AMZN.Data.Entities.Promotion", "Promotion")
+                    b.HasOne("AMZN.Data.Entities.Discount", "Discount")
                         .WithMany()
-                        .HasForeignKey("PromotionId")
+                        .HasForeignKey("DiscountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Product");
 
-                    b.Navigation("Promotion");
+                    b.Navigation("Discount");
                 });
 
             modelBuilder.Entity("AMZN.Data.Entities.ProductQuestion", b =>

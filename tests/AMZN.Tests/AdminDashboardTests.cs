@@ -50,9 +50,9 @@ public class AdminDashboardTests
                 BuildProduct(seller, "B at the limit", lowStock),
                 BuildProduct(seller, "Above the limit", lowStock + 1),
                 BuildProduct(otherSeller, "Other seller's product", 0));
-            db.Promotions.Add(new Promotion
+            db.Discounts.Add(new Discount
             {
-                Name = "Demo promotion", ProductTitle = "Zero",
+                Name = "Demo discount", ProductTitle = "Zero",
                 StartDate = new DateTime(2026, 1, 1), EndDate = new DateTime(2026, 2, 1), DiscountPercent = 10
             });
             await db.SaveChangesAsync();

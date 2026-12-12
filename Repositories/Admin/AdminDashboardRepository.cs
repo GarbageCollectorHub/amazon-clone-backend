@@ -46,7 +46,7 @@ public class AdminDashboardRepository
             catalog = new AdminDashboardCatalogCounts(
                 await _db.Brands.CountAsync(ct),
                 await _db.Categories.CountAsync(ct),
-                await _db.Promotions.CountAsync(ct));
+                await _db.Discounts.CountAsync(ct));
         }
 
         return new AdminDashboardSummary(counts?.ProductCount ?? 0, counts?.RestockCount ?? 0, stockItems, catalog);

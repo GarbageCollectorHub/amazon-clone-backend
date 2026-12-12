@@ -1,19 +1,19 @@
 namespace AMZN.Services.Admin;
 
-public class PromotionValidityWorker : BackgroundService
+public class DiscountValidityWorker : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly ILogger<PromotionValidityWorker> _logger;
+    private readonly ILogger<DiscountValidityWorker> _logger;
     private readonly bool _enablePeriodicChecks;
 
-    public PromotionValidityWorker(
+    public DiscountValidityWorker(
         IServiceScopeFactory scopeFactory,
-        ILogger<PromotionValidityWorker> logger,
+        ILogger<DiscountValidityWorker> logger,
         IConfiguration configuration)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
-        _enablePeriodicChecks = configuration.GetValue<bool>("Promotions:EnablePeriodicChecks");
+        _enablePeriodicChecks = configuration.GetValue<bool>("Discounts:EnablePeriodicChecks");
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -26,11 +26,11 @@ public class PromotionValidityWorker : BackgroundService
             try
             {
                 using var scope = _scopeFactory.CreateScope();
-                await scope.ServiceProvider.GetRequiredService<AdminPromotionService>().CheckPromotionsValidityAsync();
+                await scope.ServiceProvider.GetRequiredService<AdminDiscountService>().CheckDiscountsValidityAsync();
             }
             catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {
-                _logger.LogError(exception, "Failed to update promotions");
+                _logger.LogError(exception, "Failed to update discounts");
             }
         }
         while (_enablePeriodicChecks && await timer.WaitForNextTickAsync(stoppingToken));

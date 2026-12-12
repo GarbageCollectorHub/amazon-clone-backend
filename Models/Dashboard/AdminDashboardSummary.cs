@@ -8,4 +8,4 @@ public sealed record AdminDashboardSummary(
 
 public sealed record AdminDashboardStockItem(Guid Id, string Title, int StockQuantity);
 
-public sealed record AdminDashboardCatalogCounts(int BrandCount, int CategoryCount, int PromotionCount);
+public sealed record AdminDashboardCatalogCounts(int BrandCount, int CategoryCount, int DiscountCount);

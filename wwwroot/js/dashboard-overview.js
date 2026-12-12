@@ -20,7 +20,7 @@
             : `${numberFormat.format(summary.restockCount)} need restock`;
 
         if (summary.catalog) {
-            for (const key of ["brandCount", "categoryCount", "promotionCount"]) {
+            for (const key of ["brandCount", "categoryCount", "discountCount"]) {
                 const metric = overview.querySelector(`[data-metric="${key}"]`);
                 if (metric) {
                     metric.textContent = numberFormat.format(summary.catalog[key]);

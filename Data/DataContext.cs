@@ -20,12 +20,12 @@ public class DataContext: DbContext
     public DbSet<ProductQuestionAnswer> ProductQuestionAnswers { get; private set; } = null!;
 
     public DbSet<Category> Categories { get; private set; } = null!;
-    public DbSet<Promotion> Promotions { get; private set; } = null!;
+    public DbSet<Discount> Discounts { get; private set; } = null!;
     public DbSet<Brand> Brands { get; private set; } = null!;
 
-    public DbSet<ProductPromotion> ProductPromotions { get; private set; } = null!;
+    public DbSet<ProductDiscount> ProductDiscounts { get; private set; } = null!;
     
-    public DbSet<CategoryPromotion> CategoryPromotions { get; private set; } = null!;
+    public DbSet<CategoryDiscount> CategoryDiscounts { get; private set; } = null!;
     
     public DbSet<DeletedUser>  DeletedUsers { get; private set; } = null!;
     
@@ -259,28 +259,28 @@ public class DataContext: DbContext
             .WithMany()
             .HasForeignKey(c => c.ParentId);
         
-        modelBuilder.Entity<ProductPromotion>()
+        modelBuilder.Entity<ProductDiscount>()
             .HasOne(pa => pa.Product)
             .WithMany()
             .HasForeignKey(pa => pa.ProductId)
             .HasPrincipalKey(p => p.Id);
         
-        modelBuilder.Entity<ProductPromotion>()
-            .HasOne(pa => pa.Promotion)
+        modelBuilder.Entity<ProductDiscount>()
+            .HasOne(pa => pa.Discount)
             .WithMany()
-            .HasForeignKey(pa => pa.PromotionId)
+            .HasForeignKey(pa => pa.DiscountId)
             .HasPrincipalKey(a => a.Id);
         
-        modelBuilder.Entity<CategoryPromotion>()
+        modelBuilder.Entity<CategoryDiscount>()
             .HasOne(ca => ca.Category)
             .WithMany()
             .HasForeignKey(ca => ca.CategoryId)
             .HasPrincipalKey(c => c.Id);
         
-        modelBuilder.Entity<CategoryPromotion>()
-            .HasOne(ca => ca.Promotion)
+        modelBuilder.Entity<CategoryDiscount>()
+            .HasOne(ca => ca.Discount)
             .WithMany()
-            .HasForeignKey(ca => ca.PromotionId)
+            .HasForeignKey(ca => ca.DiscountId)
             .HasPrincipalKey(a => a.Id);
 
 
