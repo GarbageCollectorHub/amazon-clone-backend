@@ -2,14 +2,14 @@
 // for details on configuring this project to bundle and minify static web assdo
 document.addEventListener("submit", e => {
     const form = e.target;
-    if (form.id === "auth-modal-form") {
+    if (form.id === "sign-in-form") {
         if (e.defaultPrevented) return;
         e.preventDefault();
         if (form.getAttribute("aria-busy") === "true") return;
         if (window.jQuery?.validator && !window.jQuery(form).valid()) return;
 
         const messageEl = document.getElementById("message");
-        const submitBtn = document.querySelector('[form="auth-modal-form"][type="submit"]');
+        const submitBtn = document.querySelector('[form="sign-in-form"][type="submit"]');
         const submitLabel = submitBtn?.querySelector(".auth-submit__label");
         const progressEl = document.getElementById("auth-progress");
         const retryNotice = document.getElementById("auth-retry-notice");

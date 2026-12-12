@@ -20,6 +20,7 @@ public class AdminAntiforgeryTests
     // и cookie от той же сессии. Действия контроллеров при этом не меняют данные.
     [Theory]
     [InlineData("/Admin/Login")]
+    [InlineData("/Admin/DemoLogin")]
     [InlineData("/Admin/Logout")]
     [InlineData("/Admin/Register")]
     [InlineData("/Admin/Categories/Create")]

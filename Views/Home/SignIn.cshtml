@@ -1,0 +1,42 @@
+@{
+    Layout = "_BaseLayout";
+    ViewData["Title"] = "Sign in";
+}
+@section Styles
+{
+    <link rel="stylesheet" href="~/css/sign-in.css" asp-append-version="true" />
+}
+@section Scripts
+{
+    <script src="~/js/dashboard-status.js" asp-append-version="true" defer></script>
+}
+<header class="sign-in-header">
+    <span class="brand">AMZN<span class="brand-mark" aria-hidden="true"></span></span>
+    <partial name="_ThemeToggle" />
+    <a class="action-button action-button--secondary" asp-controller="Admin" asp-action="SignUp">Register</a>
+</header>
+<main class="sign-in-panel" id="main-content" tabindex="-1">
+    <svg class="sign-in-icon icon" viewBox="0 0 48 40" aria-hidden="true">
+        <path d="M2 38V12L24 2l22 10v26H2Zm6 0V16h32v22M8 20h32M8 24h32" />
+        <path d="M16 38v-7h16v7m-8-7v7m-4-7v-7h8v7" />
+    </svg>
+    <h1>Sign in to AMZN</h1>
+    <form id="demo-login-form" asp-controller="Admin" asp-action="DemoLogin" method="post">
+        <button type="submit" class="action-button action-button--primary auth-submit">
+            <span class="spinner-border spinner-border-sm auth-submit__spinner" aria-hidden="true"></span>
+            <span class="auth-submit__label">Sign in with a demo account</span>
+        </button>
+    </form>
+    @if (TempData["DemoLoginError"] is string demoLoginError)
+    {
+        <p class="auth-feedback mt-3 mb-0" role="alert">@demoLoginError</p>
+    }
+    <p class="sign-in-description">Explore the admin panel without registering.</p>
+    <p class="sign-in-divider">or use your account</p>
+    <partial name="_SignInForm" model="new AMZN.DTOs.Auth.LoginRequestDto()" />
+    <button type="submit" form="sign-in-form" class="action-button action-button--secondary auth-submit">
+        <span class="spinner-border spinner-border-sm auth-submit__spinner" aria-hidden="true"></span>
+        <span class="auth-submit__label">Sign in</span>
+    </button>
+</main>
+<partial name="_SystemStatus" />

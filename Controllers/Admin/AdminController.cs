@@ -81,6 +81,37 @@ public class AdminController : Controller
 
     [HttpPost]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.LoginPolicy)]
+    public async Task<IActionResult> DemoLogin([FromServices] IConfiguration configuration)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Index", "AdminProducts");
+
+        string? email = configuration["DemoAccount:Email"];
+        string? password = configuration["DemoAccount:Password"];
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            TempData["DemoLoginError"] = "The demo account is currently unavailable.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        try
+        {
+            AuthResponseDto response = await _authService.LoginAsync(new LoginRequestDto { Email = email, Password = password });
+            SetAuthCookies(response);
+            return RedirectToAction("Index", "AdminProducts");
+        }
+        catch (ApiException exception) when (exception.Code is ErrorCodes.AuthInvalidCredentials or ErrorCodes.DatabaseUnavailable)
+        {
+            TempData["DemoLoginError"] = exception.Code == ErrorCodes.DatabaseUnavailable
+                ? "The database may still be starting up. Wait a little, then try the demo again."
+                : "The demo account is currently unavailable.";
+            return RedirectToAction("Index", "Home");
+        }
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
     public async Task<IActionResult> Logout()
     {
         string? refreshToken = Request.Cookies[JwtConfiguration.RefreshTokenCookieName];

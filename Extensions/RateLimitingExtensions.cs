@@ -40,8 +40,11 @@ namespace AMZN.Extensions
 
                     http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
                     string? policy = http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
-                    bool isMvcRegistration = policy == RegistrationPolicy && !http.Request.Path.StartsWithSegments("/api");
-                    if (policy is ImageUploadsPolicy or CatalogWritesPolicy || isMvcRegistration)
+                    bool isMvc = !http.Request.Path.StartsWithSegments("/api");
+                    bool isMvcRegistration = isMvc && policy == RegistrationPolicy;
+                    bool isMvcLoginForm = isMvc && policy == LoginPolicy && http.Request.GetTypedHeaders().Accept
+                        .Any(accept => string.Equals(accept.MediaType.Value, "text/html", StringComparison.OrdinalIgnoreCase));
+                    if (policy is ImageUploadsPolicy or CatalogWritesPolicy || isMvcRegistration || isMvcLoginForm)
                     {
                         var result = new ViewResult
                         {
@@ -52,6 +55,7 @@ namespace AMZN.Extensions
                         };
                         result.ViewData["LimitMessage"] = policy switch
                         {
+                            LoginPolicy => "You have submitted too many sign-in requests.",
                             RegistrationPolicy => "You have submitted too many registration requests.",
                             CatalogWritesPolicy => "You have submitted too many catalog changes.",
                             _ => "You have submitted several product or category changes too quickly."
