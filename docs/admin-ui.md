@@ -1,115 +1,95 @@
-# Admin UI gallery
+# Seller and admin panel
 
-[Back to the project README](../README.md)
+[AMZN](../README.md) · [Open the demo](https://amzn-backend.azurewebsites.net/) · [Storefront gallery](storefront.md)
 
-The MVC interface supports catalog management on desktop and mobile screens. These screenshots use a local demo catalog and show both light and dark themes.
+[Sign in](#sign-in) · [Dashboard](#dashboard) · [Products](#product-listings) · [Editor](#product-editor) · [Discounts](#discounts) · [Brands](#brands) · [Categories](#categories) · [Mobile](#mobile-layouts)
 
-**Browse the interface:** [Guest dashboard](#guest-dashboard) · [Dashboard](#dashboard) · [Product listings](#product-listings) · [Product editor](#product-editor)
+## Sign in
 
-**Explore scenarios:** [Image previews](#image-previews) · [Form validation](#form-validation) · [Delete confirmation](#delete-confirmation) · [Empty search](#empty-search) · [Mobile layouts](#mobile-layouts)
+Choose **Sign in with a demo account** to try the panel without registering. This opens **My products**. The API and database have separate status indicators at the bottom of the sign-in page.
 
-Click any screenshot to open the original image at full size.
-
-## Guest dashboard
-
-Sign in or create an account to manage products. System status shows whether the database is ready, and Open Swagger opens the API documentation.
-
-<a href="images/admin-guest-dashboard.png"><img src="images/admin-guest-dashboard.png" alt="Guest dashboard with sign-in and registration, product shortcuts, and the database marked Ready" width="1000"></a>
-
-[Open full-size guest dashboard](images/admin-guest-dashboard.png)
+![Sign-in page with demo access and system status](images/admin-guest-dashboard.png)
 
 ## Dashboard
 
-After sign-in, sellers can see their product count and what needs restocking. Admins also see counts for brands, categories and discounts.
+Select **Dashboard** to see which listings need attention. **Restock** opens the editor at the stock field. Admins also see totals for brands and categories.
 
-<a href="images/admin-dashboard-dark.png"><img src="images/admin-dashboard-dark.png" alt="Signed-in admin dashboard with catalog counts, low-stock products and Restock actions" width="1000"></a>
-
-[Open full-size dashboard](images/admin-dashboard-dark.png)
+![Dashboard with inventory counts and out-of-stock products](images/admin-dashboard-dark.png)
 
 ## Product listings
 
-Sellers can search by title and filter by category, brand or stock. Filters and sorting apply when selected; title search runs when you click Search or press Enter. Each page shows up to 20 products. Restock opens the product editor at the stock field.
+Search by title with **Enter** or **Search**. Category, brand, stock and sort controls update the results as soon as you change them. Each page shows up to 20 listings.
 
-<a href="images/admin-products.png"><img src="images/admin-products.png" alt="Light My products page with grouped search and stock controls, categories, prices and Restock actions" width="1000"></a>
+![My products sorted by price, highest first](images/admin-products.png)
 
-[Open full-size product listings](images/admin-products.png)
+<details>
+<summary>No results and delete confirmation</summary>
+
+**Clear filters** brings back the full list. Before deletion, the dialog names the product so you can check your choice.
+
+![Search with no matches](images/admin-search-empty.png)
+
+![Product deletion confirmation](images/admin-delete-confirmation.png)
+
+</details>
 
 ## Product editor
 
-The editor groups product details and gallery images on the left, with pricing, stock and the primary image on the right. Save and cancel buttons are at the end of the form.
+Edit price and stock alongside the main photo. Drag gallery images to change their order or remove one before saving.
 
-<a href="images/admin-product-edit.png"><img src="images/admin-product-edit.png" alt="Dark product editor showing product details, pricing, stock and distinct gallery images" width="1000"></a>
+![iPad Mini listing with four gallery photos and a separate cover image](images/admin-product-edit.png)
 
-[Open full-size product editor](images/admin-product-edit.png)
+<details>
+<summary>Gallery changes and form validation</summary>
 
-## Brands
+Removing a gallery photo updates the preview and image count before you save. The main photo stays in place.
 
-Admins can search brands by name, sort them and filter by **In use** or **Unused**.
-Select a product count to see products from all sellers linked to the brand.
-Add and edit open in a dialog. Renaming a brand changes its name for every linked product.
-Only brands with no products can be deleted.
+![Gallery preview after removing one photo](images/admin-gallery-preview.png)
+
+A negative price or stock count shows a message next to the field.
+
+![Inline validation for price and stock](images/admin-form-validation.png)
+
+</details>
 
 ## Discounts
 
-Open **Store → Discounts** to create a discount for one of your products or for your products
-in a category. Choose a product or category from the list, then set the percent and dates.
-The table filters by status. You can edit scheduled discounts and end active discounts.
+Choose a product or a category from your own listings. The end date includes the whole day in UTC. Use the status filters to edit a scheduled discount or end an active one.
 
-## Image previews
+![Product and category discounts with dates and status filters](images/admin-discounts.png)
 
-A new image appears in the gallery before saving. Existing images can be reordered or removed from the form. The primary image has its own preview and a button to replace it.
+Select **Scheduled** and open **Edit** to check the dates and preview the new price before saving.
 
-<a href="images/admin-gallery-preview.png"><img src="images/admin-gallery-preview.png" alt="Gallery editing with two existing iPad Mini photos and one newly selected photo" width="1000"></a>
+![Scheduled discounts and edit actions](images/admin-discounts-scheduled.png)
 
-[Open full-size image preview](images/admin-gallery-preview.png)
+![Discount editor with a product and price preview](images/admin-discount-editor.png)
 
-## Form validation
+## Brands
 
-The form shows errors next to the fields that need to be fixed. In this example, price and stock must be zero or more.
+Admins can search by name, sort the list and filter by **In use** or **Unused**. Select a product count to see the linked products across sellers. Renaming a brand affects every linked product. Only unused brands can be deleted.
 
-<a href="images/admin-form-validation.png"><img src="images/admin-form-validation.png" alt="Create product form with inline errors for a negative price and stock quantity" width="1000"></a>
+![Brand directory with product counts and edit actions](images/admin-brands.png)
 
-[Open full-size validation example](images/admin-form-validation.png)
+<details>
+<summary>View products linked to a brand</summary>
 
-## Delete confirmation
+![Products linked to Apple inside the Brands dialog](images/admin-brand-products.png)
 
-The dialog shows the product name and warns that deletion is permanent. The user can cancel without changing the catalog.
+</details>
 
-<a href="images/admin-delete-confirmation.png"><img src="images/admin-delete-confirmation.png" alt="Confirmation dialog asking whether to permanently delete iPad Mini 2021 Starlight" width="1000"></a>
+## Categories
 
-[Open full-size confirmation dialog](images/admin-delete-confirmation.png)
+Click a parent category's name or photo to expand or collapse its branch. The table shows how products are grouped without opening each category.
 
-## Empty search
-
-If no products match, Clear filters resets the search and filters. The toolbar stays visible so you can also change just one filter.
-
-<a href="images/admin-search-empty.png"><img src="images/admin-search-empty.png" alt="No matching products with the filter toolbar and a Clear filters button" width="1000"></a>
-
-[Open full-size empty search state](images/admin-search-empty.png)
+![Category tree with photos, subcategories and product counts](images/admin-categories.png)
 
 ## Mobile layouts
 
-On mobile, search and filters wrap onto shorter rows. Swipe the product table to see prices, stock and actions. The navigation drawer groups links under Store and Admin.
+On a narrow screen, swipe across the table to reach the row actions. The navigation drawer keeps store tools separate from admin controls.
 
-<table>
-  <tr>
-    <th width="50%">Product catalog</th>
-    <th width="50%">Navigation drawer</th>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <a href="images/admin-mobile-catalog.png"><img src="images/admin-mobile-catalog.png" alt="Mobile My products with the search field, stock selector and product photos" width="280"></a><br>
-      <a href="images/admin-mobile-catalog.png">Open full-size mobile catalog</a>
-    </td>
-    <td align="center" valign="top">
-      <a href="images/admin-mobile-navigation.png"><img src="images/admin-mobile-navigation.png" alt="Mobile navigation drawer with Store and Admin groups and My products selected" width="280"></a><br>
-      <a href="images/admin-mobile-navigation.png">Open full-size navigation drawer</a>
-    </td>
-  </tr>
-</table>
+<p>
+  <img src="images/admin-mobile-catalog.png" width="42%" alt="Mobile inventory and filters">
+  <img src="images/admin-mobile-navigation.png" width="42%" alt="Store and admin navigation on mobile">
+</p>
 
----
-
-[Back to the project README](../README.md) · [Back to gallery navigation](#admin-ui-gallery)
-
-Sample product data and images: [DummyJSON](https://dummyjson.com/docs/products).
+[Back to AMZN](../README.md) · Sample data and images include products from [DummyJSON](https://dummyjson.com/docs/products).

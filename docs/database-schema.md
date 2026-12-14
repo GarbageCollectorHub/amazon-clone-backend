@@ -1,6 +1,8 @@
 # Database schema
 
-This diagram is a snapshot of the SQL Server schema `AMZN` before `ImageUploadUsage` was added for the monthly image upload quota. The snapshot has 20 application tables, 125 columns and 27 foreign keys. EF Core's migration-history table is not shown.
+The diagram follows the [EF Core snapshot](../Migrations/DataContextModelSnapshot.cs): 21 application tables, 129 columns and 30 foreign keys. It does not include the EF migration history table.
+
+Seller discounts link directly to a seller and a product or category. The older join tables remain in the schema for existing records. The monthly upload limit uses a separate table keyed by month.
 
 The layout follows the application's main areas: catalog and discounts on the left, ratings and Q&A in the center, accounts and orders on the right.
 
