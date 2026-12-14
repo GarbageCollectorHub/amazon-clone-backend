@@ -8,6 +8,7 @@ using AMZN.Shared.Limits;
 using AMZN.Shared.Mapping;
 using AMZN.Shared.Transactions;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace AMZN.Services.Auth
 {
@@ -66,10 +67,24 @@ namespace AMZN.Services.Auth
                 CreatedAt = DateTime.UtcNow,
             };
 
-            await _users.AddUserAsync(user);
+            // Если первую сессию создать не удалось, email должен остаться свободным для повторной регистрации.
+            var response = await _transactionManager.ExecuteAsync(async () =>
+            {
+                try
+                {
+                    await _users.AddUserAsync(user);
+                }
+                catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+                {
+                    // Два запроса могли одновременно пройти проверку IsEmailTakenAsync.
+                    throw new ApiException(ErrorCodes.AuthEmailTaken, "Email already taken", StatusCodes.Status409Conflict);
+                }
+
+                return await IssueTokenPairAsync(user);
+            });
 
             _logger.LogInformation("Register success: userId={UserId}, email={Email}", user.Id, email);
-            return await IssueTokenPairAsync(user);
+            return response;
 
         }
 
