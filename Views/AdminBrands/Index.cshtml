@@ -1,45 +1,52 @@
-@using AMZN.Data.Entities
-@model List<Brand>
-
+@using AMZN.Models.Brands
+@model BrandList
 @{
     ViewData["Title"] = "Brands";
-
-    string? errorMessage = TempData["Error"] as string;
-}
-
-@section Styles {
-    <link rel="stylesheet" href="~/css/management-pages.css" asp-append-version="true" />
-}
-
-<div class="management-page">
-    <div class="management-page__header">
-        <div>
-            <h1 class="management-page__title">Brands</h1>
-            <p class="management-page__subtitle">
-                Manage available brands used in product forms and filters.
-            </p>
-        </div>
-
-        <a asp-action="Create" class="action-button action-button--primary">Create brand</a>
-    </div>
-
-
-    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    var f = Model.Filter;
+    string? Link(string action, Guid? id = null, int? page = null, bool? descending = null)
     {
-        <div class="alert-box alert-box--danger" role="alert">@errorMessage</div>
+        return Url.Action(action, new { id, f.Search, f.Usage, descending = descending ?? f.Descending, page = page ?? f.Page });
     }
-
-    @if (Model.Count == 0)
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-management.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/brands.css" asp-append-version="true" />
+}
+<div class="management-page brands">
+    <div class="management-page__header">
+        <h1 class="management-page__title">Brands</h1>
+        <button class="action-button action-button--primary" data-bs-toggle="modal" data-bs-target="#brandEditor"
+                data-url="@Link("Create")">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Add brand
+        </button>
+    </div>
+    @if (TempData["Error"] is string error)
     {
-        <div class="empty-state">
-            <h2 class="empty-state__title">No brands yet</h2>
-            <p class="empty-state__text">
-                Create the first brand to start assigning brands to products.
-            </p>
-
-            <div class="action-bar action-bar--center">
-                <a asp-action="Create" class="action-button action-button--primary">Create brand</a>
+        <div class="alert-box alert-box--danger" role="alert">@error</div>
+    }
+    <form asp-action="Index" method="get" class="products-toolbar products-filters" role="search">
+        <input type="hidden" name="descending" value="@f.Descending.ToString()" />
+        <div class="products-search">
+            <div class="products-search__field">
+                <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+                <input class="form-control" type="search" name="search" value="@f.Search" placeholder="Search brands…" aria-label="Search brands" />
             </div>
+            <button class="action-button action-button--secondary products-search__submit">Search</button>
+        </div>
+        <fieldset class="products-stock-filter">
+            <legend class="visually-hidden">Brand usage</legend>
+            @foreach (var usage in Enum.GetValues<BrandUsage>())
+            {
+                <input class="visually-hidden" type="radio" name="usage" id="brand-@usage" value="@usage" checked="@(usage == f.Usage)" />
+                <label for="brand-@usage">@(usage == BrandUsage.Used ? "In use" : usage.ToString())</label>
+            }
+        </fieldset>
+    </form>
+    @if (Model.Total == 0)
+    {
+        <div class="products-no-results">
+            No brands found.
+            <a asp-action="Index" class="action-button action-button--secondary">Clear filters</a>
         </div>
     }
     else
@@ -49,39 +56,108 @@
                 <table class="management-table">
                     <thead>
                         <tr>
-                            <th>Name</th>
-                            <th style="width: 180px;">Actions</th>
+                            <th aria-sort="@(f.Descending ? "descending" : "ascending")">
+                                <a href="@Link("Index", page: 1, descending: !f.Descending)">Brand name @(f.Descending ? "↓" : "↑")</a>
+                            </th>
+                            <th>Products</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var brand in Model)
-                        {
-                            <tr>
-                                <td>@brand.Name</td>
-                                <td>
-                                    <div class="inline-actions">
-                                        <button type="button"
-                                                class="action-button action-button--danger action-button--small"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#deleteConfirmModal"
-                                                data-delete-url="@Url.Action("Delete", "AdminBrands", new { id = brand.Id })"
-                                                data-entity-name="@brand.Name"
-                                                data-entity-label="brand">
-                                            Delete
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
+                    @foreach (var brand in Model.Rows)
+                    {
+                        bool used = brand.ProductCount > 0;
+                        string? reason = used ? "You can't delete a brand that has products." : null;
+                        <tr>
+                            <td>@brand.Name</td>
+                            <td>
+                                @if (used)
+                                {
+                                    <button class="brand-count" data-bs-toggle="modal" data-bs-target="#brandProducts"
+                                            data-name="@brand.Name" data-url="@Url.Action("Products", new { id = brand.Id })"
+                                            aria-label="View @brand.ProductCount products for @brand.Name">@brand.ProductCount</button>
+                                }
+                                else
+                                {
+                                    <span class="text-body-secondary">0</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="inline-actions products-row-actions">
+                                    <button class="action-button action-button--secondary action-button--small action-button--row"
+                                            data-bs-toggle="modal" data-bs-target="#brandEditor" data-name="@brand.Name"
+                                            data-url="@Link("Edit", brand.Id)" aria-label="Edit @brand.Name">Edit</button>
+                                    <button class="icon-button products-delete" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal"
+                                            data-delete-url="@Link("Delete", brand.Id)" data-entity-name="@brand.Name" data-entity-label="brand"
+                                            data-delete-block-reason="@reason" title="@(reason ?? "Delete brand")"
+                                            aria-label="@(used ? reason : $"Delete {brand.Name}")">
+                                        <svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
                     </tbody>
                 </table>
             </div>
         </div>
+        <div class="products-toolbar products-pagination">
+            <p class="products-count">@((f.Page - 1) * BrandList.PageSize + 1)–@Math.Min(f.Page * BrandList.PageSize, Model.Total) of @Model.Total @(Model.Total == 1 ? "brand" : "brands")</p>
+            @if (Model.Pages > 1)
+            {
+                <nav class="inline-actions" aria-label="Brand pages">
+                    @if (f.Page > 1)
+                    {
+                        <a class="action-button action-button--secondary" href="@Link("Index", page: f.Page - 1)">Previous</a>
+                    }
+                    @for (int i = Math.Max(1, f.Page - 2); i <= Math.Min(Model.Pages, f.Page + 2); i++)
+                    {
+                        <a class="action-button @(i == f.Page ? "action-button--primary" : "action-button--secondary")"
+                           aria-current="@(i == f.Page ? "page" : null)" href="@Link("Index", page: i)">@i</a>
+                    }
+                    @if (f.Page < Model.Pages)
+                    {
+                        <a class="action-button action-button--secondary" href="@Link("Index", page: f.Page + 1)">Next</a>
+                    }
+                </nav>
+            }
+        </div>
     }
 </div>
 
+<div class="modal fade" id="brandEditor" tabindex="-1" aria-labelledby="brandHeading" data-open="@Model.ShowEditor.ToString()">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="@Link(Model.EditId.HasValue ? "Edit" : "Create", Model.EditId)" novalidate>
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="brandHeading">@(Model.EditId.HasValue ? "Edit brand" : "Add brand")</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="brandName">Brand name</label>
+                <input class="form-control" name="Name" id="brandName" value="@Model.Form.Name" aria-describedby="brandError" />
+                <div id="brandError" class="text-danger" asp-validation-summary="All"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="action-button action-button--secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="action-button action-button--primary">@(Model.EditId.HasValue ? "Save changes" : "Add brand")</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal fade" id="brandProducts" tabindex="-1" aria-labelledby="productsHeading">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="productsHeading"></h2>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" aria-live="polite"></div>
+        </div>
+    </div>
+</div>
 <partial name="_DeleteConfirmModal" />
-
 @section Scripts {
     <script src="~/js/product-management.js" asp-append-version="true"></script>
+    <script src="~/js/brands.js" asp-append-version="true"></script>
 }

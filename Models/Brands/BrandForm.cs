@@ -3,7 +3,7 @@ using AMZN.Shared.Limits;
 
 namespace AMZN.Models.Brands
 {
-    public class BrandCreateViewModel
+    public class BrandForm
     {
 
 

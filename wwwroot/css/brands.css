@@ -1,0 +1,59 @@
+.brands .products-filters {
+    justify-content: space-between;
+}
+.brands .products-search {
+    max-width: 580px;
+}
+.brands .management-table th:first-child {
+    width: 50%;
+}
+.brands .management-table th:last-child {
+    width: 180px;
+}
+.brands th a, .brand-count {
+    color: inherit;
+}
+.brands th a {
+    text-decoration: none;
+}
+.brand-count {
+    background: none;
+    border: 0;
+    padding: 6px 10px;
+    margin-inline: -10px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.brand-count:hover, .brands th a:hover {
+    color: var(--ui-selected-text);
+}
+.brands [data-delete-block-reason] {
+    opacity: .55;
+    cursor: help;
+}
+.brands .products-pagination, .brands nav {
+    flex-wrap: wrap;
+}
+.brand-product {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    overflow-wrap: anywhere;
+}
+.brand-product + .brand-product {
+    border-top: 1px solid var(--ui-border);
+}
+.brand-product img {
+    object-fit: contain;
+    border-radius: 6px;
+    background: white;
+}
+#brandError ul {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+}
+#productsHeading, .brands td:first-child {
+    overflow-wrap: anywhere;
+}

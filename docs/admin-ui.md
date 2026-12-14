@@ -42,6 +42,13 @@ The editor groups product details and gallery images on the left, with pricing, 
 
 [Open full-size product editor](images/admin-product-edit.png)
 
+## Brands
+
+Admins can search brands by name, sort them and filter by **In use** or **Unused**.
+Select a product count to see products from all sellers linked to the brand.
+Add and edit open in a dialog. Renaming a brand changes its name for every linked product.
+Only brands with no products can be deleted.
+
 ## Discounts
 
 Open **Store → Discounts** to create a discount for one of your products or for your products

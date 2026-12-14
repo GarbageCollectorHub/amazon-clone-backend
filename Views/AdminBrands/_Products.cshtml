@@ -1,0 +1,28 @@
+@model AMZN.Models.Brands.BrandProducts
+<div class="brand-products">
+    @if (Model.Rows.Count == 0)
+    {
+        <p>No products found.</p>
+    }
+    @foreach (var product in Model.Rows)
+    {
+        <div class="brand-product">
+            <img src="@product.PrimaryImageUrl" alt="" width="56" height="56" loading="lazy" />
+            <span>@product.Title</span>
+        </div>
+    }
+    @if (Model.Page > 1 || Model.HasNext)
+    {
+        <nav class="inline-actions mt-3" aria-label="Product pages">
+            @if (Model.Page > 1)
+            {
+                <button class="action-button action-button--secondary" data-page="@(Model.Page - 1)">Previous</button>
+            }
+            <span>Page @Model.Page</span>
+            @if (Model.HasNext)
+            {
+                <button class="action-button action-button--secondary" data-page="@(Model.Page + 1)">Next</button>
+            }
+        </nav>
+    }
+</div>

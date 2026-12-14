@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const filtersForm = document.querySelector(".products-filters");
     filtersForm?.addEventListener("change", function (event) {
         // Search text is submitted explicitly, so typing never reloads the page.
-        if (event.target.matches("select, input[name='stock']")) {
+        if (event.target.matches("select, input[type='radio']")) {
             filtersForm.requestSubmit();
         }
     });
