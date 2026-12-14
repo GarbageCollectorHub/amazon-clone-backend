@@ -11,15 +11,46 @@ namespace AMZN.Tests.Integration.Catalog;
 
 public class CatalogQueryTests
 {
-    // У всех товаров совпадают цена, дата и рейтинг. SQL должен использовать Id как последний ключ,
-    // чтобы при неизменном каталоге соседние страницы не пересекались и возвращали все товары.
-    [LocalDbTheory]
-    [InlineData("price_asc")]
-    [InlineData("price_desc")]
-    [InlineData("newest")]
-    [InlineData("featured")]
-    [InlineData("rating")]
-    public Task CatalogPages_UseStableOrderWhenSortValuesMatch(string sort)
+    // Проверяем варианты отдельными Fact: Test Explorer может найти пропущенную
+    // LocalDB Theory без аргументов, а затем запустить её с включённой LocalDB.
+
+    // При одинаковых ценах сортировка от дешёвых к дорогим не теряет и не повторяет товары.
+    [LocalDbFact]
+    public Task CatalogPages_PriceAscendingUsesStableOrder()
+    {
+        return AssertStableCatalogPagesAsync("price_asc");
+    }
+
+    // При одинаковых ценах сортировка от дорогих к дешёвым не теряет и не повторяет товары.
+    [LocalDbFact]
+    public Task CatalogPages_PriceDescendingUsesStableOrder()
+    {
+        return AssertStableCatalogPagesAsync("price_desc");
+    }
+
+    // Сортировка по новизне возвращает стабильные страницы при одинаковых датах.
+    [LocalDbFact]
+    public Task CatalogPages_NewestUsesStableOrder()
+    {
+        return AssertStableCatalogPagesAsync("newest");
+    }
+
+    // Сортировка Featured возвращает стабильные страницы при равных ключах сортировки.
+    [LocalDbFact]
+    public Task CatalogPages_FeaturedUsesStableOrder()
+    {
+        return AssertStableCatalogPagesAsync("featured");
+    }
+
+    // Сортировка по рейтингу возвращает стабильные страницы, если оценки не различаются.
+    [LocalDbFact]
+    public Task CatalogPages_RatingUsesStableOrder()
+    {
+        return AssertStableCatalogPagesAsync("rating");
+    }
+
+    // Id задаёт порядок при равных ключах: страницы не пересекаются и вместе возвращают все товары.
+    private static Task AssertStableCatalogPagesAsync(string sort)
     {
         return TestCatalog.RunAsync(async (db, _, products) =>
         {

@@ -274,18 +274,28 @@ To run only unit tests, use `dotnet test AMZN.sln --filter "FullyQualifiedName~A
 
 Some HTTP tests start a local server to check the total request size. The default test run needs no SQL Server, Azure or secret settings.
 
-Tests marked with `[LocalDbFact]` or `[LocalDbTheory]` are skipped unless `AMZN_TEST_LOCALDB` is set to `1`.
-To include them, install SQL Server Express LocalDB on Windows and run in PowerShell:
+### Run the full suite with LocalDB
+
+The default run skips tests marked with `[LocalDbFact]`.
+To include them, install SQL Server Express LocalDB on Windows and use
+[`tests/localdb.runsettings`](tests/localdb.runsettings).
+
+In Visual Studio:
+
+1. Go to **Test → Configure Run Settings → Select Solution Wide runsettings File**.
+2. Select `tests/localdb.runsettings` once. Visual Studio saves this choice locally.
+3. Open **Test Explorer** and click **Run All**. To return to the default run, clear the file selection in the same menu.
+
+From the command line:
 
 ```powershell
-$env:AMZN_TEST_LOCALDB = "1"
-dotnet test AMZN.sln
+dotnet test AMZN.sln --settings tests/localdb.runsettings
 ```
 
 Each SQL test creates its own temporary database on `(localdb)\MSSQLLocalDB` and removes it after the test.
-You do not need to create a database or change the application connection string.
-If you enable these tests without a working LocalDB instance, they fail instead of being skipped.
-To return to the default run in the same terminal, use `Remove-Item Env:AMZN_TEST_LOCALDB`.
+The settings file sets `AMZN_TEST_LOCALDB=1` for the test run. You do not need to set it yourself,
+create a database, or change the application connection string.
+If you use the file without a working LocalDB instance, the SQL tests fail instead of being skipped.
 
 See [deployment checks](docs/deployment-checks.md) for the manual IP and rate-limit check after publishing.
 
