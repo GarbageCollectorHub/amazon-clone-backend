@@ -11,8 +11,9 @@
     @await RenderSectionAsync("Scripts", required: false)
 }
 <header class="sign-in-header">
-    <a class="brand" asp-controller="Home" asp-action="Index" aria-label="AMZN home">
-        AMZN<span class="brand-mark" aria-hidden="true"></span>
+    <a class="brand brand--admin" asp-controller="Home" asp-action="Index" aria-label="AMZN Admin Panel home">
+        <span class="brand-wordmark">AMZN<span class="brand-mark" aria-hidden="true"></span></span>
+        <span class="brand-caption">ADMIN PANEL</span>
     </a>
     <partial name="_ThemeToggle" />
     @await RenderSectionAsync("GuestHeaderActions", required: false)
