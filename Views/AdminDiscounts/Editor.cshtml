@@ -1,0 +1,83 @@
+@using System.Globalization
+@using AMZN.Models.Discounts
+@using AMZN.Shared.Limits
+@model DiscountEditor
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Edit discount" : "Create discount";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/discount-management.css" asp-append-version="true" />
+}
+
+<div class="management-page discount-editor-page">
+    <div class="management-page__header"><h1 class="management-page__title">@ViewData["Title"]</h1></div>
+    <form asp-action="@(Model.Id.HasValue ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="panel discount-editor" data-discount-editor novalidate>
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <div class="field-group">
+            <label asp-for="Form.Name" class="form-label">Name</label>
+            <input asp-for="Form.Name" class="form-control" maxlength="@CatalogLimits.DiscountNameMaxLength" />
+            <span asp-validation-for="Form.Name" class="text-danger"></span>
+        </div>
+        <div class="field-group">
+            <label asp-for="Form.ForCategory" class="form-label">Applies to</label>
+            <select asp-for="Form.ForCategory" class="form-select" data-discount-scope>
+                <option value="False">One product</option>
+                <option value="True">My products in a category</option>
+            </select>
+        </div>
+        <div class="field-group" data-discount-product>
+            <label for="discount-product-search" class="form-label">Find a product</label>
+            <input type="search" id="discount-product-search" class="form-control" placeholder="Search your products" data-discount-search />
+            <label asp-for="Form.ProductId" class="form-label">Product</label>
+            <select asp-for="Form.ProductId" class="form-select" data-discount-product-select>
+                <option value="">Choose a product</option>
+                @foreach (var product in Model.Products)
+                {
+                    <option value="@product.Id" data-price="@product.Price?.ToString(CultureInfo.InvariantCulture)">@product.Name · @product.Price?.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</option>
+                }
+            </select>
+            <span asp-validation-for="Form.ProductId" class="text-danger"></span>
+        </div>
+        <div class="field-group" data-discount-category>
+            <label asp-for="Form.CategoryId" class="form-label">Category</label>
+            <select asp-for="Form.CategoryId" class="form-select" data-discount-category-select>
+                <option value="">Choose a category</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" data-products="@category.ProductCount">@category.Name</option>
+                }
+            </select>
+            <span asp-validation-for="Form.CategoryId" class="text-danger"></span>
+        </div>
+        <div class="field-group">
+            <label asp-for="Form.Percent" class="form-label">Discount (%)</label>
+            <input asp-for="Form.Percent" type="number" min="@CatalogLimits.DiscountPercentMin" max="@CatalogLimits.DiscountPercentMax" class="form-control" data-discount-percent />
+            <span asp-validation-for="Form.Percent" class="text-danger"></span>
+        </div>
+        <div class="form-grid form-grid--2">
+            <div class="field-group">
+                <label asp-for="Form.Starts" class="form-label">Start date</label>
+                <input asp-for="Form.Starts" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                <span asp-validation-for="Form.Starts" class="text-danger"></span>
+            </div>
+            <div class="field-group">
+                <label asp-for="Form.Ends" class="form-label">End date</label>
+                <input asp-for="Form.Ends" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                <span asp-validation-for="Form.Ends" class="text-danger"></span>
+            </div>
+        </div>
+        <p class="discount-caption">Dates are in UTC. The discount runs through the end date.</p>
+        <div class="field-group">
+            <label asp-for="Form.Description" class="form-label">Description (optional)</label>
+            <textarea asp-for="Form.Description" class="form-control" rows="2" maxlength="@CatalogLimits.DiscountDescriptionMaxLength"></textarea>
+            <span asp-validation-for="Form.Description" class="text-danger"></span>
+        </div>
+        <output class="discount-preview" data-discount-preview aria-live="polite"></output>
+        <div class="action-bar">
+            <a asp-action="Index" class="action-button action-button--secondary">Cancel</a>
+            <button type="submit" class="action-button action-button--primary">@(Model.Id.HasValue ? "Save changes" : "Create discount")</button>
+        </div>
+    </form>
+</div>
+<script src="~/js/discount-editor.js" asp-append-version="true" defer></script>

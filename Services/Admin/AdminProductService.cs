@@ -1,4 +1,4 @@
-﻿using AMZN.Data.Entities;
+using AMZN.Data.Entities;
 using AMZN.Models.Product;
 using AMZN.Repositories.Brands;
 using AMZN.Repositories.Categories;
@@ -57,11 +57,7 @@ namespace AMZN.Services.Admin
             if (await _brands.GetByIdAsync(brandId) == null)
                 throw new InvalidOperationException("Brand does not exist");
 
-            decimal currentPrice = decimal.Round(form.CurrentPrice, 2);
-
-            decimal? originalPrice = form.OriginalPrice is > 0
-                ? decimal.Round(form.OriginalPrice.Value, 2)
-                : null;
+            decimal price = decimal.Round(form.Price, 2);
 
             IFormFile primaryFile = form.PrimaryImage ?? throw new InvalidOperationException("Primary image is required");
 
@@ -95,8 +91,7 @@ namespace AMZN.Services.Admin
                     Title = form.Title.Trim(),
                     Description = string.IsNullOrWhiteSpace(form.Description) ? null : form.Description.Trim(),
                     StockQuantity = form.StockQuantity,
-                    CurrentPrice = currentPrice,
-                    OriginalPrice = originalPrice,
+                    Price = price,
                     PrimaryImageUrl = primaryUrl,
                     CreatedAt = DateTime.UtcNow,
                     RatingSum = 0,
@@ -169,7 +164,7 @@ namespace AMZN.Services.Admin
                         Id = product.Id,
                         Title = product.Title,
                         CategoryName = product.CategoryName,
-                        CurrentPrice = product.CurrentPrice,
+                        Price = product.Price,
                         StockQuantity = product.StockQuantity,
                         PrimaryImageUrl = product.PrimaryImageUrl,
                         CreatedAt = product.CreatedAt
@@ -212,8 +207,7 @@ namespace AMZN.Services.Admin
                 StockQuantity = product.StockQuantity,
                 CategoryId = product.CategoryId,
                 BrandId = product.BrandId,
-                CurrentPrice = product.CurrentPrice,
-                OriginalPrice = product.OriginalPrice,
+                Price = product.Price,
                 ExistingGalleryImageIdsInOrder = orderedExistingImages
                     .Select(x => x.Id)
                     .ToList()
@@ -302,10 +296,7 @@ namespace AMZN.Services.Admin
             product.StockQuantity = form.StockQuantity;
             product.CategoryId = categoryId;
             product.BrandId = brandId;
-            product.CurrentPrice = decimal.Round(form.CurrentPrice, 2);
-            product.OriginalPrice = form.OriginalPrice is > 0
-                ? decimal.Round(form.OriginalPrice.Value, 2)
-                : null;
+            product.Price = decimal.Round(form.Price, 2);
 
             string? oldPrimaryImageUrl = null;
             string? newPrimaryImageUrl = null;
@@ -388,11 +379,10 @@ namespace AMZN.Services.Admin
             if (product.SellerId != sellerId)
                 throw new InvalidOperationException("Product not found");
 
-            //List<string> blobUrlsToDelete = new() { product.PrimaryImageUrl };    // не удаляем primaryImage? -> url копируется в Order items 
-            List<string> blobUrlsToDelete = new();
+            // Заказ хранит ссылку на главное фото, поэтому здесь удаляем только галерею.
+            var blobUrlsToDelete = product.Images.Select(x => x.Url).ToList();
 
-            blobUrlsToDelete.AddRange(product.Images.Select(x => x.Url));
-
+            await _products.RemoveProductDiscountsAsync(product.Id, cancellationToken);
             _products.Remove(product);
             await _products.SaveChangesAsync(cancellationToken);
 

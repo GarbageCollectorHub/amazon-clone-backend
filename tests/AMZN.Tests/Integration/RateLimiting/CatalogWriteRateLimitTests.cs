@@ -1,12 +1,13 @@
-using AMZN.Tests.Infrastructure.Http;
 using System.Net;
 using Xunit;
+
+using AMZN.Tests.Infrastructure.Http;
 
 namespace AMZN.Tests.Integration.RateLimiting;
 
 public class CatalogWriteRateLimitTests
 {
-    // Один администратор расходует лимит на создание брендов и акций и удаление категорий.
+    // Создание брендов, создание скидок и удаление категорий расходуют общий лимит.
     // Действия делят один лимит: следующая отправка любой из форм получает HTML 429.
     // Смена IP не сбрасывает лимит аккаунта, а другой аккаунт и формы загрузки имеют свои лимиты.
     [Fact]
@@ -14,14 +15,14 @@ public class CatalogWriteRateLimitTests
     {
         using var host = new RateLimitTestHost();
         const string brandPath = "/Admin/Brands/Create";
-        const string discountPath = "/Admin/AddDiscount";
+        const string discountPath = "/Admin/Discounts/Create";
         const string firstAdmin = "11111111-1111-1111-1111-111111111111";
         const string secondAdmin = "22222222-2222-2222-2222-222222222222";
 
         const string deleteCategoryPath = RateLimitTestHost.CategoryDeletePath;
 
-        await host.AssertAllowed(brandPath, 4, firstAdmin);
-        await host.AssertAllowed(discountPath, 4, firstAdmin);
+        await host.AssertAllowed(brandPath, 2, firstAdmin);
+        await host.AssertAllowed(discountPath, 6, firstAdmin);
         await host.AssertAllowed(deleteCategoryPath, 2, firstAdmin);
 
         foreach (var path in new[] { brandPath, discountPath, deleteCategoryPath })

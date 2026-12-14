@@ -98,10 +98,7 @@ public class DataContext: DbContext
                 .HasMaxLength(ProductLimits.ImageUrlMaxLength)
                 .IsRequired();
 
-            p.Property(x => x.CurrentPrice)
-                .HasColumnType(MoneyColumnType);
-
-            p.Property(x => x.OriginalPrice)
+            p.Property(x => x.Price)
                 .HasColumnType(MoneyColumnType);
 
             p.HasOne(x => x.Category)
@@ -121,10 +118,7 @@ public class DataContext: DbContext
 
             p.ToTable(t =>
             {
-                t.HasCheckConstraint("CK_Product_CurrentPrice", $"CurrentPrice >= {ProductLimits.PriceMin}");
-
-                t.HasCheckConstraint("CK_Product_OriginalPrice",
-                    "OriginalPrice IS NULL OR OriginalPrice >= CurrentPrice");
+                t.HasCheckConstraint("CK_Product_Price", $"Price >= {ProductLimits.PriceMin}");
                 t.HasCheckConstraint("CK_Product_RatingSum", "RatingSum >= 0");
                 t.HasCheckConstraint("CK_Product_RatingCount", "RatingCount >= 0");
                 t.HasCheckConstraint("CK_Product_StockQuantity", $"StockQuantity >= {ProductLimits.StockMin}");
@@ -259,6 +253,25 @@ public class DataContext: DbContext
             .WithMany()
             .HasForeignKey(c => c.ParentId);
         
+        modelBuilder.Entity<Discount>(discount =>
+        {
+            discount.HasOne<User>().WithMany().HasForeignKey(d => d.SellerId);
+            discount.HasOne<Product>().WithMany().HasForeignKey(d => d.ProductId);
+            discount.HasOne<Category>().WithMany().HasForeignKey(d => d.CategoryId);
+
+            // Строки старой админки остаются без владельца и цели по ID. У скидки продавца
+            // обязательно есть владелец и ровно одна цель — товар или категория.
+            discount.ToTable(table =>
+            {
+                table.HasCheckConstraint("CK_Discount_Target",
+                    "([SellerId] IS NULL AND [ProductId] IS NULL AND [CategoryId] IS NULL AND [ProductTitle] IS NOT NULL) OR " +
+                    "([SellerId] IS NOT NULL AND (([ProductId] IS NOT NULL AND [CategoryId] IS NULL) OR " +
+                    "([ProductId] IS NULL AND [CategoryId] IS NOT NULL)))");
+                table.HasCheckConstraint("CK_Discount_SellerTerms",
+                    $"[SellerId] IS NULL OR ([StartDate] < [EndDate] AND [DiscountPercent] BETWEEN {CatalogLimits.DiscountPercentMin} AND {CatalogLimits.DiscountPercentMax})");
+            });
+        });
+
         modelBuilder.Entity<ProductDiscount>()
             .HasOne(pa => pa.Product)
             .WithMany()

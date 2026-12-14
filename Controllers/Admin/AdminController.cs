@@ -1,6 +1,5 @@
 using AMZN.DTOs.Auth;
 using AMZN.Extensions;
-using AMZN.Models.Discounts;
 using AMZN.Models.User;
 using AMZN.Services.Admin;
 using AMZN.Services.Auth;
@@ -18,18 +17,15 @@ public class AdminController : Controller
     private readonly IAuthService _authService;
     private readonly ILogger<AdminController> _logger;
     private readonly AdminUserService _adminUserService;
-    private readonly AdminDiscountService _adminDiscountService;
 
     public AdminController(
         IAuthService authService,
         ILogger<AdminController> logger,
-        AdminUserService adminUserService,
-        AdminDiscountService adminDiscountService)
+        AdminUserService adminUserService)
     {
         _authService = authService;
         _logger = logger;
         _adminUserService = adminUserService;
-        _adminDiscountService = adminDiscountService;
     }
 
     public IActionResult SignUp()
@@ -127,31 +123,6 @@ public class AdminController : Controller
         DeleteAuthCookies();
         TempData["Success"] = "Signed out successfully!";
         return RedirectToAction("Index", "Home");
-    }
-
-    [Authorize(Roles = "Admin")]
-    public IActionResult Discounts()
-    {
-        DiscountViewModel viewModel = new();
-        return View(viewModel);
-    }
-
-    [HttpPost]
-    [Authorize(Roles = "Admin")]
-    [EnableRateLimiting(RateLimitingExtensions.CatalogWritesPolicy)]
-    public async Task<IActionResult> AddDiscount([Bind(Prefix = "Form")] DiscountFormModel form)
-    {
-        if (ModelState.IsValid)
-        {
-            AddFormErrors(await _adminDiscountService.AddDiscountAsync(form));
-            if (ModelState.IsValid)
-            {
-                TempData["Success"] = "Discount added successfully!";
-                return RedirectToAction(nameof(Discounts));
-            }
-        }
-
-        return View("Discounts", new DiscountViewModel { Form = form });
     }
 
     private void AddFormErrors(Dictionary<string, string> errors)

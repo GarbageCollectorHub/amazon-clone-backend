@@ -66,11 +66,6 @@ public class OrderService
         {
             return item.Quantity;
         });
-        decimal totalPrice = cart.Items.Sum(item =>
-        {
-            return item.Product.CurrentPrice * item.Quantity;
-        });
-
         if (quantity == 0)
         {
             throw new ApiException(ErrorCodes.CartNotFound, "Cart is empty", StatusCodes.Status404NotFound);
@@ -80,19 +75,19 @@ public class OrderService
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
-            TotalAmount = totalPrice,
             Status = OrderStatus.Pending,
             CreatedAt = DateTime.Now,
             User = user,
         };
-        order.OrderItems = BuildOrderItems(cart, order);
+        order.OrderItems = await BuildOrderItemsAsync(cart, order);
+        order.TotalAmount = order.OrderItems.Sum(item => item.UnitPrice * item.Quantity);
         await _orderRepository.AddOrderAsync(order);
 
         return new OrderDto()
         {
             OrderId = order.Id,
             TotalQuantity = quantity,
-            TotalAmount = totalPrice,
+            TotalAmount = order.TotalAmount,
             Status = order.Status,
             DeliveryAddresses = addresses,
             PaymentMethods = paymentMethods
@@ -135,18 +130,14 @@ public class OrderService
         {
             return item.Quantity;
         });
-        decimal totalPrice = cart.Items.Sum(item =>
-        {
-            return item.Product.CurrentPrice * item.Quantity;
-        });
-
         if (quantity == 0)
         {
             throw new ApiException(ErrorCodes.CartNotFound, "Cart is empty", StatusCodes.Status404NotFound);
         }
 
-        _orderRepository.ReplaceOrderItems(order, BuildOrderItems(cart, order));
-        order.TotalAmount = totalPrice;
+        var orderItems = await BuildOrderItemsAsync(cart, order);
+        _orderRepository.ReplaceOrderItems(order, orderItems);
+        order.TotalAmount = orderItems.Sum(item => item.UnitPrice * item.Quantity);
         order.UpdatedAt = DateTime.Now;
         await _orderRepository.SaveChangesAsync();
         
@@ -154,7 +145,7 @@ public class OrderService
         {
             OrderId = order.Id,
             TotalQuantity = quantity,
-            TotalAmount = totalPrice,
+            TotalAmount = order.TotalAmount,
             Status = order.Status,
             DeliveryAddresses = addresses,
             PaymentMethods = paymentMethods
@@ -207,6 +198,7 @@ public class OrderService
         // Читаем остатки под блокировкой, чтобы параллельный заказ не списал те же единицы.
         // Поэтому выше загрузили корзину без товаров: в контексте не должно быть старых остатков.
         var products = await _productRepository.GetProductsForUpdateAsync(productIds);
+        var prices = await _productRepository.GetFinalPricesAsync(productIds, DateTime.UtcNow);
         var productsById = products.ToDictionary(product =>
         {
             return product.Id;
@@ -223,6 +215,14 @@ public class OrderService
                 throw new ApiException(ErrorCodes.ProductOutOfStock, "Product is out of stock", StatusCodes.Status409Conflict);
             }
             
+            // Если скидка закончилась или цена изменилась, покупатель должен заново увидеть сумму.
+            // Не подтверждаем заказ по другой цене без согласия и не списываем остаток.
+            if (prices[item.ProductId] != item.UnitPrice)
+            {
+                throw new ApiException(ErrorCodes.OrderPriceChanged,
+                    "Product prices have changed. Update your order and try again.", StatusCodes.Status409Conflict);
+            }
+
             product.StockQuantity -= item.Quantity;
         }
 
@@ -317,8 +317,13 @@ public class OrderService
             ?? throw new ApiException(ErrorCodes.UserNotFound, "User not found", StatusCodes.Status404NotFound);
     }
 
-    private static List<OrderItem> BuildOrderItems(Cart cart, Order order)
+    private async Task<List<OrderItem>> BuildOrderItemsAsync(Cart cart, Order order)
     {
+        Guid[] productIds = cart.Items.Select(item => item.ProductId).Distinct().ToArray();
+        var prices = await _productRepository.GetFinalPricesAsync(productIds, DateTime.UtcNow);
+        if (prices.Count != productIds.Length)
+            throw new ApiException(ErrorCodes.ProductNotFound, "Product not found", StatusCodes.Status404NotFound);
+
         return cart.Items.Select(item =>
         {
             return new OrderItem
@@ -330,7 +335,7 @@ public class OrderService
                 ProductTitle = item.Product.Title,
                 ProductImage = item.Product.PrimaryImageUrl,
                 Quantity = item.Quantity,
-                UnitPrice = item.Product.CurrentPrice,
+                UnitPrice = prices[item.ProductId],
                 Order = order
             };
         }).ToList();

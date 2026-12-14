@@ -1,4 +1,3 @@
-using AMZN.Tests.Infrastructure;
 using System.Data.Common;
 using System.Net;
 using System.Net.Http.Headers;
@@ -22,6 +21,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+
+using AMZN.Tests.Infrastructure;
 
 namespace AMZN.Tests.Integration.Categories;
 
@@ -356,15 +357,36 @@ public class AdminCategoryTests
         });
     }
 
+    // В категории может не остаться товаров, но пока на неё ссылается скидка продавца,
+    // админка должна объяснить причину запрета и не доводить удаление до ошибки SQL.
+    [LocalDbFact]
+    public Task Delete_BlocksCategoryUsedBySellerDiscountEvenWithoutProducts()
+    {
+        return WithCatalogAsync(async (db, service, _, catalog) =>
+        {
+            var now = DateTime.UtcNow;
+            db.Discounts.Add(new Discount
+            {
+                Name = "Tablet offer",
+                SellerId = await db.Users.Select(user => user.Id).SingleAsync(),
+                CategoryId = catalog.Tablets.Id,
+                DiscountPercent = 10,
+                StartDate = now,
+                EndDate = now.AddDays(1)
+            });
+            await db.SaveChangesAsync();
+
+            var rows = await service.GetTreeAsync(default);
+            Assert.Contains("discount", Assert.Single(rows, row => row.Id == catalog.Tablets.Id).DeleteBlockReason);
+            Assert.Contains("discount", await service.DeleteAsync(catalog.Tablets.Id, default));
+            Assert.True(await db.Categories.AnyAsync(category => category.Id == catalog.Tablets.Id));
+        });
+    }
+
     private static async Task WithCatalogAsync(Func<DataContext, AdminCategoryService, TestStorage, Catalog, Task> test)
     {
-        // У теста своя временная база SQL Server. Ни работающий каталог, ни Azure Blob не используются.
-        string connection = $@"Server=(localdb)\MSSQLLocalDB;Database=AmznCategoryTests_{Guid.NewGuid():N};Integrated Security=True;TrustServerCertificate=True;";
-        var options = new DbContextOptionsBuilder<DataContext>().UseSqlServer(connection).Options;
-        await using var db = new DataContext(options);
-        try
+        await LocalDatabase.RunAsync(async db =>
         {
-            await db.Database.MigrateAsync();
             var electronics = MakeCategory("Electronics");
             var laptops = MakeCategory("Laptops", electronics);
             var gaming = MakeCategory("Gaming laptops", laptops);
@@ -374,9 +396,9 @@ public class AdminCategoryTests
             var seller = new User { FirstName = "Demo", LastName = "Seller", Email = "seller@example.test", PasswordHash = "unused" };
             var brand = new Brand { Name = "Demo" };
             db.AddRange(tablets, new Product { Title = "Laptop", Category = gaming, Seller = seller, Brand = brand,
-                CurrentPrice = 500m, StockQuantity = 1, PrimaryImageUrl = "/laptop.jpg" },
+                Price = 500m, StockQuantity = 1, PrimaryImageUrl = "/laptop.jpg" },
                 new Product { Title = "Camera", Category = electronics, Seller = seller, Brand = brand,
-                    CurrentPrice = 100m, StockQuantity = 1, PrimaryImageUrl = "/camera.jpg" });
+                    Price = 100m, StockQuantity = 1, PrimaryImageUrl = "/camera.jpg" });
             db.CategoryDiscounts.Add(new CategoryDiscount
             {
                 Category = accessories,
@@ -391,11 +413,7 @@ public class AdminCategoryTests
 
             var storage = new TestStorage();
             await test(db, CreateService(db, storage), storage, new(electronics, laptops, gaming, tablets, accessories));
-        }
-        finally
-        {
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 
     private static Category MakeCategory(string name, Category? parent = null)
@@ -435,15 +453,6 @@ public class AdminCategoryTests
         public Task<bool> DeleteFileByNameAsync(string blobName, CancellationToken cancellationToken = default)
         {
             throw new NotSupportedException();
-        }
-    }
-
-    private sealed class LocalDbFactAttribute : FactAttribute
-    {
-        public LocalDbFactAttribute()
-        {
-            if (Environment.GetEnvironmentVariable("AMZN_TEST_LOCALDB") != "1")
-                Skip = "Set AMZN_TEST_LOCALDB=1 to run these tests against SQL Server LocalDB.";
         }
     }
 }

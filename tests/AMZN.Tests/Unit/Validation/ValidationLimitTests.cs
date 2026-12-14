@@ -59,10 +59,8 @@ public class ValidationLimitTests
 
     // Формы и фильтры должны принимать цену ровно в миллион и отклонять превышение даже на цент.
     [Theory]
-    [InlineData(typeof(ProductCreateFormModel), nameof(ProductCreateFormModel.CurrentPrice))]
-    [InlineData(typeof(ProductCreateFormModel), nameof(ProductCreateFormModel.OriginalPrice))]
-    [InlineData(typeof(ProductEditFormModel), nameof(ProductEditFormModel.CurrentPrice))]
-    [InlineData(typeof(ProductEditFormModel), nameof(ProductEditFormModel.OriginalPrice))]
+    [InlineData(typeof(ProductCreateFormModel), nameof(ProductCreateFormModel.Price))]
+    [InlineData(typeof(ProductEditFormModel), nameof(ProductEditFormModel.Price))]
     [InlineData(typeof(ProductListQueryDto), nameof(ProductListQueryDto.MinPrice))]
     [InlineData(typeof(ProductListQueryDto), nameof(ProductListQueryDto.MaxPrice))]
     public void ProductPrices_EnforceTheSameDecimalMaximum(Type inputType, string field)

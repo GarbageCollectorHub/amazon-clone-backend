@@ -222,6 +222,62 @@ namespace AMZN.Migrations
                     b.ToTable("DeliveryAddresses", "AMZN");
                 });
 
+            modelBuilder.Entity("AMZN.Data.Entities.Discount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DiscountPercent")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsApplied")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ProductTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("SellerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("SellerId");
+
+                    b.ToTable("Discounts", "AMZN", t =>
+                        {
+                            t.HasCheckConstraint("CK_Discount_SellerTerms", "[SellerId] IS NULL OR ([StartDate] < [EndDate] AND [DiscountPercent] BETWEEN 1 AND 99)");
+
+                            t.HasCheckConstraint("CK_Discount_Target", "([SellerId] IS NULL AND [ProductId] IS NULL AND [CategoryId] IS NULL AND [ProductTitle] IS NOT NULL) OR ([SellerId] IS NOT NULL AND (([ProductId] IS NOT NULL AND [CategoryId] IS NULL) OR ([ProductId] IS NULL AND [CategoryId] IS NOT NULL)))");
+                        });
+                });
+
             modelBuilder.Entity("AMZN.Data.Entities.ImageUploadUsage", b =>
                 {
                     b.Property<int>("Month")
@@ -362,14 +418,11 @@ namespace AMZN.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("CurrentPrice")
+                    b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal?>("OriginalPrice")
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("PrimaryImageUrl")
                         .IsRequired()
@@ -405,9 +458,7 @@ namespace AMZN.Migrations
 
                     b.ToTable("Products", "AMZN", t =>
                         {
-                            t.HasCheckConstraint("CK_Product_CurrentPrice", "CurrentPrice >= 0");
-
-                            t.HasCheckConstraint("CK_Product_OriginalPrice", "OriginalPrice IS NULL OR OriginalPrice >= CurrentPrice");
+                            t.HasCheckConstraint("CK_Product_Price", "Price >= 0");
 
                             t.HasCheckConstraint("CK_Product_RatingCount", "RatingCount >= 0");
 
@@ -415,6 +466,27 @@ namespace AMZN.Migrations
 
                             t.HasCheckConstraint("CK_Product_StockQuantity", "StockQuantity >= 0");
                         });
+                });
+
+            modelBuilder.Entity("AMZN.Data.Entities.ProductDiscount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DiscountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DiscountId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductDiscounts", "AMZN");
                 });
 
             modelBuilder.Entity("AMZN.Data.Entities.ProductImage", b =>
@@ -445,27 +517,6 @@ namespace AMZN.Migrations
                         {
                             t.HasCheckConstraint("CK_ProductImage_SortOrder", "SortOrder >= 0");
                         });
-                });
-
-            modelBuilder.Entity("AMZN.Data.Entities.ProductDiscount", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("DiscountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProductId");
-
-                    b.HasIndex("DiscountId");
-
-                    b.ToTable("ProductDiscounts", "AMZN");
                 });
 
             modelBuilder.Entity("AMZN.Data.Entities.ProductQuestion", b =>
@@ -598,43 +649,6 @@ namespace AMZN.Migrations
                         .IsUnique();
 
                     b.ToTable("ProductReviews", "AMZN");
-                });
-
-            modelBuilder.Entity("AMZN.Data.Entities.Discount", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("DiscountPercent")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("EndDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsApplied")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ProductTitle")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("StartDate")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Discounts", "AMZN");
                 });
 
             modelBuilder.Entity("AMZN.Data.Entities.User", b =>
@@ -779,6 +793,21 @@ namespace AMZN.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AMZN.Data.Entities.Discount", b =>
+                {
+                    b.HasOne("AMZN.Data.Entities.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId");
+
+                    b.HasOne("AMZN.Data.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId");
+
+                    b.HasOne("AMZN.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("SellerId");
+                });
+
             modelBuilder.Entity("AMZN.Data.Entities.Order", b =>
                 {
                     b.HasOne("AMZN.Data.Entities.DeliveryAddress", "DeliveryAddress")
@@ -853,6 +882,25 @@ namespace AMZN.Migrations
                     b.Navigation("Seller");
                 });
 
+            modelBuilder.Entity("AMZN.Data.Entities.ProductDiscount", b =>
+                {
+                    b.HasOne("AMZN.Data.Entities.Discount", "Discount")
+                        .WithMany()
+                        .HasForeignKey("DiscountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AMZN.Data.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Discount");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("AMZN.Data.Entities.ProductImage", b =>
                 {
                     b.HasOne("AMZN.Data.Entities.Product", "Product")
@@ -862,25 +910,6 @@ namespace AMZN.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
-                });
-
-            modelBuilder.Entity("AMZN.Data.Entities.ProductDiscount", b =>
-                {
-                    b.HasOne("AMZN.Data.Entities.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("AMZN.Data.Entities.Discount", "Discount")
-                        .WithMany()
-                        .HasForeignKey("DiscountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Product");
-
-                    b.Navigation("Discount");
                 });
 
             modelBuilder.Entity("AMZN.Data.Entities.ProductQuestion", b =>

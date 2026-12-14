@@ -27,7 +27,9 @@ public class AdminAntiforgeryTests
     [InlineData("/Admin/Categories/Create")]
     [InlineData("/Admin/Categories/Edit/11111111-1111-1111-1111-111111111111")]
     [InlineData("/Admin/Categories/Delete/11111111-1111-1111-1111-111111111111")]
-    [InlineData("/Admin/AddDiscount")]
+    [InlineData("/Admin/Discounts/Create")]
+    [InlineData("/Admin/Discounts/11111111-1111-1111-1111-111111111111/Edit")]
+    [InlineData("/Admin/Discounts/11111111-1111-1111-1111-111111111111/End")]
     [InlineData("/Admin/Brands/Create")]
     [InlineData("/Admin/Brands/Delete/11111111-1111-1111-1111-111111111111")]
     [InlineData("/Admin/Products/Create")]
@@ -60,6 +62,7 @@ public class AdminAntiforgeryTests
     // Страница кабинета открывается без токена. POST к REST API не требует токен от MVC-формы.
     [Theory]
     [InlineData("GET", "/Admin/Products/Create")]
+    [InlineData("GET", "/Admin/Discounts")]
     [InlineData("GET", "/Admin/Users/Create")]
     [InlineData("POST", "/api/auth/login")]
     public async Task AdminGetAndApiPost_DoNotRequireMvcAntiforgeryToken(string method, string path)
@@ -75,6 +78,10 @@ public class AdminAntiforgeryTests
     // Обычный продавец не может открывать административные страницы или отправлять их формы.
     // Тест проверяет ограничения на сервере, не полагаясь на скрытые ссылки в боковом меню.
     [Theory]
+    [InlineData("GET", "/Admin/Brands")]
+    [InlineData("GET", "/Admin/Brands/Create")]
+    [InlineData("POST", "/Admin/Brands/Create")]
+    [InlineData("POST", "/Admin/Brands/Delete/11111111-1111-1111-1111-111111111111")]
     [InlineData("GET", "/Admin/Categories")]
     [InlineData("GET", "/Admin/Categories/Create")]
     [InlineData("GET", "/Admin/Categories/Edit/11111111-1111-1111-1111-111111111111")]

@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
+using AMZN.Tests.Infrastructure;
+
 namespace AMZN.Tests.Integration.Dashboard;
 
 public class AdminDashboardTests
@@ -30,12 +32,8 @@ public class AdminDashboardTests
     [LocalDbFact]
     public async Task Summary_ScopesProductsToSellerAndCatalogCountsToAdmin()
     {
-        // Тест не использует строку подключения приложения и удаляет только собственную базу.
-        string connection = $@"Server=(localdb)\MSSQLLocalDB;Database=AmznDashboardTests_{Guid.NewGuid():N};Integrated Security=True;TrustServerCertificate=True;";
-        await using var db = new DataContext(new DbContextOptionsBuilder<DataContext>().UseSqlServer(connection).Options);
-        try
+        await LocalDatabase.RunAsync(async db =>
         {
-            await db.Database.MigrateAsync();
             var seller = new User { FirstName = "Demo", LastName = "Seller", Email = "seller@example.test", PasswordHash = "unused" };
             var otherSeller = new User { FirstName = "Other", LastName = "Seller", Email = "other@example.test", PasswordHash = "unused" };
             var category = new Category { Name = "Tablets", Description = "", ImageUrl = "/tablet.png" };
@@ -52,7 +50,7 @@ public class AdminDashboardTests
                 BuildProduct(otherSeller, "Other seller's product", 0));
             db.Discounts.Add(new Discount
             {
-                Name = "Demo discount", ProductTitle = "Zero",
+                Name = "Demo discount", SellerId = seller.Id, CategoryId = category.Id,
                 StartDate = new DateTime(2026, 1, 1), EndDate = new DateTime(2026, 2, 1), DiscountPercent = 10
             });
             await db.SaveChangesAsync();
@@ -80,14 +78,10 @@ public class AdminDashboardTests
                 return new Product
                 {
                     Seller = owner, Category = category, Brand = brand, Title = title,
-                    CurrentPrice = 100m, PrimaryImageUrl = "/tablet.png", StockQuantity = stock
+                    Price = 100m, PrimaryImageUrl = "/tablet.png", StockQuantity = stock
                 };
             }
-        }
-        finally
-        {
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 
     private static AdminDashboardController CreateController(DataContext db, string sellerId, UserRole role)
@@ -102,14 +96,5 @@ public class AdminDashboardTests
         {
             ControllerContext = new ControllerContext { HttpContext = context }
         };
-    }
-
-    private sealed class LocalDbFactAttribute : FactAttribute
-    {
-        public LocalDbFactAttribute()
-        {
-            if (Environment.GetEnvironmentVariable("AMZN_TEST_LOCALDB") != "1")
-                Skip = "Set AMZN_TEST_LOCALDB=1 to run these tests against SQL Server LocalDB.";
-        }
     }
 }

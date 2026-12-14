@@ -4,7 +4,7 @@ public record SellerProductRow(
     Guid Id,
     string Title,
     string CategoryName,
-    decimal CurrentPrice,
+    decimal Price,
     int StockQuantity,
     string PrimaryImageUrl,
     DateTime CreatedAt);

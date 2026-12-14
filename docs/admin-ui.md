@@ -42,6 +42,12 @@ The editor groups product details and gallery images on the left, with pricing, 
 
 [Open full-size product editor](images/admin-product-edit.png)
 
+## Discounts
+
+Open **Store → Discounts** to create a discount for one of your products or for your products
+in a category. Choose a product or category from the list, then set the percent and dates.
+The table filters by status. You can edit scheduled discounts and end active discounts.
+
 ## Image previews
 
 A new image appears in the gallery before saving. Existing images can be reordered or removed from the form. The primary image has its own preview and a button to replace it.

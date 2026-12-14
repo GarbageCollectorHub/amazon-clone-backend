@@ -42,17 +42,9 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-box" /></svg>
                     My products
                 </a>
-                @if (isAdmin)
+                @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a class="sidebar-link@(Active("AdminBrands"))" asp-controller="AdminBrands" asp-action="Index" aria-current="@(controller == "AdminBrands" ? "page" : null)">
-                        <svg class="icon" aria-hidden="true"><use href="#i-tag" /></svg>
-                        Brands
-                    </a>
-                    <a class="sidebar-link@(Active("AdminCategories"))" asp-controller="AdminCategories" asp-action="Index" aria-current="@(controller == "AdminCategories" ? "page" : null)">
-                        <svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg>
-                        Categories
-                    </a>
-                    <a class="sidebar-link@(Active("Admin", "Discounts"))" asp-controller="Admin" asp-action="Discounts" aria-current="@(action == "Discounts" ? "page" : null)">
+                    <a class="sidebar-link@(Active("AdminDiscounts"))" asp-controller="AdminDiscounts" asp-action="Index" aria-current="@(controller == "AdminDiscounts" ? "page" : null)">
                         <svg class="icon" aria-hidden="true"><use href="#i-discount" /></svg>
                         Discounts
                     </a>
@@ -62,6 +54,14 @@
             {
                 <div class="sidebar-group" role="group" aria-labelledby="sidebar-admin-title">
                     <p class="sidebar-group__title" id="sidebar-admin-title">Admin</p>
+                    <a class="sidebar-link@(Active("AdminBrands"))" asp-controller="AdminBrands" asp-action="Index" aria-current="@(controller == "AdminBrands" ? "page" : null)">
+                        <svg class="icon" aria-hidden="true"><use href="#i-tag" /></svg>
+                        Brands
+                    </a>
+                    <a class="sidebar-link@(Active("AdminCategories"))" asp-controller="AdminCategories" asp-action="Index" aria-current="@(controller == "AdminCategories" ? "page" : null)">
+                        <svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg>
+                        Categories
+                    </a>
                     <a class="sidebar-link@(Active("AdminUsers", "Create"))" asp-controller="AdminUsers" asp-action="Create" aria-current="@(Active("AdminUsers", "Create") != "" ? "page" : null)">
                         <svg class="icon" aria-hidden="true"><use href="#i-user" /></svg>
                         Add user

@@ -82,23 +82,7 @@ public class CartService
                 await _cartRepository.SaveChangesAsync();
             }
         }
-        List<CartItemDto> items = new List<CartItemDto>();
-        foreach (var ci in cart.Items)
-        {
-            items.Add(new CartItemDto()
-            {
-                ProductId = ci.ProductId,
-                ImageUrl = ci.Product.PrimaryImageUrl,
-                Title = ci.Product.Title,
-                Quantity = ci.Quantity,
-                Price = ci.Product.CurrentPrice
-            });
-        }
-        return new CartResponseDto()
-        {
-            CartId = cart.Id,
-            Items = items
-        };
+        return await BuildCartResponseAsync(cart);
     }
 
     public async Task<CartResponseDto> RemoveFromCartAsync(Guid userId, Guid productId)
@@ -132,27 +116,7 @@ public class CartService
 
         await _cartRepository.RemoveCartItemAsync(item);
         
-        List<CartItemDto> items = new List<CartItemDto>();
-        if (cart.Items.Count > 0)
-        {
-            foreach (var ci in cart.Items)
-            {
-                items.Add(new CartItemDto()
-                {
-                    ProductId = ci.ProductId,
-                    ImageUrl = ci.Product.PrimaryImageUrl,
-                    Title = ci.Product.Title,
-                    Quantity = ci.Quantity,
-                    Price = ci.Product.CurrentPrice
-                });
-            }
-        }
-
-        return new CartResponseDto()
-        {
-            CartId = cart.Id,
-            Items = items
-        };
+        return await BuildCartResponseAsync(cart);
     }
 
     public async Task<CartResponseDto> ClearCartAsync(Guid userId)
@@ -197,28 +161,7 @@ public class CartService
             throw new ApiException(ErrorCodes.CartNotFound, "Cart not found", StatusCodes.Status404NotFound);
         }
         
-        List<CartItemDto> items = new List<CartItemDto>();
-        if (cart.Items.Count > 0)
-        {
-            foreach (CartItem ci in cart.Items)
-            {
-                CartItemDto item = new()
-                {
-                    ProductId = ci.ProductId,
-                    ImageUrl = ci.Product.PrimaryImageUrl,
-                    Title = ci.Product.Title,
-                    Quantity = ci.Quantity,
-                    Price = ci.Product.CurrentPrice
-                };
-                items.Add(item);
-            }
-        }
-
-        return new CartResponseDto()
-        {
-            CartId = cart.Id,
-            Items = items
-        };     
+        return await BuildCartResponseAsync(cart);
     }
 
     public async Task<CartResponseDto> IncreaseQuantityAsync(Guid userId, Guid productId)
@@ -253,23 +196,7 @@ public class CartService
         item.Quantity++;
         await _cartRepository.SaveChangesAsync();
         
-        List<CartItemDto> items = new List<CartItemDto>();
-        foreach (var ci in cart.Items)
-        {
-            items.Add(new CartItemDto()
-            {
-                ProductId = ci.ProductId,
-                ImageUrl = ci.Product.PrimaryImageUrl,
-                Title = ci.Product.Title,
-                Quantity = ci.Quantity,
-                Price = ci.Product.CurrentPrice
-            });
-        }
-        return new CartResponseDto()
-        {
-            CartId = cart.Id,
-            Items = items
-        };  
+        return await BuildCartResponseAsync(cart);
     }
 
     public async Task<CartResponseDto> DecreaseQuantityAsync(Guid userId, Guid productId)
@@ -311,27 +238,31 @@ public class CartService
             await _cartRepository.SaveChangesAsync();
         }
         
-        List<CartItemDto> items = new List<CartItemDto>();
-        if (cart.Items.Count > 0)
+        return await BuildCartResponseAsync(cart);
+    }
+
+    private async Task<CartResponseDto> BuildCartResponseAsync(Cart cart)
+    {
+        Guid[] productIds = cart.Items.Select(item => item.ProductId).Distinct().ToArray();
+        var prices = await _productRepository.GetFinalPricesAsync(productIds, DateTime.UtcNow);
+        var items = new List<CartItemDto>(cart.Items.Count);
+        foreach (var item in cart.Items)
         {
-            foreach (var ci in cart.Items)
+            // Товар могли удалить после загрузки корзины. Не обещаем покупателю старую цену.
+            if (!prices.TryGetValue(item.ProductId, out decimal price))
+                continue;
+
+            items.Add(new CartItemDto
             {
-                items.Add(new CartItemDto()
-                {
-                    ProductId = ci.ProductId,
-                    ImageUrl = ci.Product.PrimaryImageUrl,
-                    Title = ci.Product.Title,
-                    Quantity = ci.Quantity,
-                    Price = ci.Product.CurrentPrice
-                });
-            }
+                ProductId = item.ProductId,
+                ImageUrl = item.Product.PrimaryImageUrl,
+                Title = item.Product.Title,
+                Quantity = item.Quantity,
+                Price = price
+            });
         }
 
-        return new CartResponseDto()
-        {
-            CartId = cart.Id,
-            Items = items
-        };
+        return new CartResponseDto { CartId = cart.Id, Items = items };
     }
 
     public async Task CreateCartsIfNotExist()

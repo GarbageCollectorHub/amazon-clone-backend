@@ -1,0 +1,73 @@
+@using AMZN.Models.Discounts
+@model DiscountList
+@{
+    ViewData["Title"] = "Discounts";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/discount-management.css" asp-append-version="true" />
+}
+
+<div class="management-page">
+    <div class="management-page__header">
+        <div>
+            <h1 class="management-page__title">Discounts</h1>
+            <p class="management-page__subtitle">Discounts for your products and categories.</p>
+        </div>
+        <a asp-action="Create" class="action-button action-button--primary">Create discount</a>
+    </div>
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert-box alert-box--danger" role="alert">@error</div>
+    }
+    @if (TempData["Success"] is string success)
+    {
+        <p role="status">@success</p>
+    }
+    <nav class="discount-filters" aria-label="Discount status">
+        @foreach (var status in Enum.GetValues<DiscountStatus>())
+        {
+            <a asp-action="Index" asp-route-status="@(status == DiscountStatus.All ? null : status.ToString())"
+               aria-current="@(status == Model.Filter ? "page" : null)">@status</a>
+        }
+    </nav>
+    <div class="table-card">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Discounts">
+            <table class="management-table discount-table">
+                <thead><tr><th scope="col">Discount</th><th scope="col">Applies to</th>
+                    <th scope="col">Percent</th><th scope="col">Period</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <th scope="row">@row.Name</th>
+                            <td>@row.Target <small class="discount-caption">@(row.IsProduct ? "Product" : "Category")</small></td>
+                            <td><strong>−@row.Percent%</strong></td>
+                            <td>@row.Period</td>
+                            <td><span class="discount-status discount-status--@row.Status.ToString().ToLowerInvariant()">@row.Status</span></td>
+                            <td>
+                                @if (row.Status == DiscountStatus.Scheduled)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@row.Id" class="action-button action-button--secondary action-button--small action-button--row">Edit</a>
+                                }
+                                else if (row.Status == DiscountStatus.Active)
+                                {
+                                    <a asp-action="Details" asp-route-id="@row.Id" class="action-button action-button--secondary action-button--small action-button--row">End now</a>
+                                }
+                                else
+                                {
+                                    <a asp-action="Details" asp-route-id="@row.Id" class="action-button action-button--secondary action-button--small action-button--row">Details</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr><td colspan="6" class="discount-empty">No discounts to show.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="discount-caption discount-count">@Model.Rows.Count @(Model.Rows.Count == 1 ? "discount" : "discounts")</p>
+</div>

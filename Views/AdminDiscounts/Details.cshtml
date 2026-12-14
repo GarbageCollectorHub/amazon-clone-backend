@@ -1,0 +1,30 @@
+@using AMZN.Models.Discounts
+@model DiscountRow
+@{
+    ViewData["Title"] = Model.Status == DiscountStatus.Active ? "End this discount?" : "Discount details";
+}
+
+<div class="management-page">
+    <div class="management-page__header"><h1 class="management-page__title">@ViewData["Title"]</h1></div>
+    <section class="panel">
+        <h2 class="panel__title">@Model.Name</h2>
+        <p>@Model.Target · @Model.Percent% off · @Model.Status</p>
+        <p>@Model.Period (UTC)</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p>@Model.Description</p>
+        }
+        @if (Model.Status == DiscountStatus.Active)
+        {
+            <p>This discount will stop now.</p>
+            <form asp-action="End" asp-route-id="@Model.Id" method="post" class="action-bar">
+                <a asp-action="Index" class="action-button action-button--secondary">Keep discount</a>
+                <button type="submit" class="action-button action-button--primary">End now</button>
+            </form>
+        }
+        else
+        {
+            <a asp-action="Index" class="action-button action-button--secondary">Back to discounts</a>
+        }
+    </section>
+</div>

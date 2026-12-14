@@ -1,4 +1,4 @@
-﻿using AMZN.Data;
+using AMZN.Data;
 using AMZN.Data.Entities;
 using AMZN.DTOs.Common;
 using AMZN.DTOs.Products;
@@ -39,6 +39,13 @@ namespace AMZN.Repositories.Products
             _db.Products.Remove(product);
         }
 
+        public async Task RemoveProductDiscountsAsync(Guid productId, CancellationToken ct)
+        {
+            // Direct discounts have no use without the listing. Category discounts may still cover other products.
+            var discounts = await _db.Discounts.Where(d => d.ProductId == productId).ToListAsync(ct);
+            _db.Discounts.RemoveRange(discounts);
+        }
+
         public Task SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             return _db.SaveChangesAsync(cancellationToken);
@@ -73,14 +80,16 @@ namespace AMZN.Repositories.Products
             return _db.Products.AnyAsync(x => x.Id == id, ct);
         }
 
-        public Task<Product?> GetDetailsByIdAsync(Guid id, CancellationToken ct = default)
+        public Task<PricedProduct?> GetDetailsByIdAsync(Guid id, CancellationToken ct = default)
         {
             return _db.Products
                 .AsNoTracking()
                 .Include(p => p.Category)
                 .Include(p => p.Brand)
                 .Include(p => p.Images)
-                .FirstOrDefaultAsync(p => p.Id == id, ct);
+                .Where(p => p.Id == id)
+                .WithFinalPrice(_db.Discounts, DateTime.UtcNow)
+                .FirstOrDefaultAsync(ct);
         }
 
         // MyProduct View
@@ -112,14 +121,14 @@ namespace AMZN.Repositories.Products
             {
                 "oldest" => query.OrderBy(p => p.CreatedAt),
                 "title" => query.OrderBy(p => p.Title),
-                "price-asc" => query.OrderBy(p => p.CurrentPrice).ThenByDescending(p => p.CreatedAt),
-                "price-desc" => query.OrderByDescending(p => p.CurrentPrice).ThenByDescending(p => p.CreatedAt),
+                "price-asc" => query.OrderBy(p => p.Price).ThenByDescending(p => p.CreatedAt),
+                "price-desc" => query.OrderByDescending(p => p.Price).ThenByDescending(p => p.CreatedAt),
                 _ => query.OrderByDescending(p => p.CreatedAt)
             };
             result.Items = await sorted.ThenBy(p => p.Id)
                 .Skip((result.Page - 1) * filters.PageSize)
                 .Take(filters.PageSize)
-                .Select(p => new SellerProductRow(p.Id, p.Title, p.Category.Name, p.CurrentPrice,
+                .Select(p => new SellerProductRow(p.Id, p.Title, p.Category.Name, p.Price,
                     p.StockQuantity, p.PrimaryImageUrl, p.CreatedAt))
                 .ToListAsync(ct);
             return result;
@@ -154,23 +163,24 @@ namespace AMZN.Repositories.Products
 
         // Catalog Page
         // кол-во Products подходящих под фильтры запроса
-        public Task<int> CountCatalogProductsAsync(ProductListQueryParams queryParams, List<Guid>? categoryIds, CancellationToken ct = default)
+        public Task<int> CountCatalogProductsAsync(ProductListQueryParams queryParams, List<Guid>? categoryIds, CancellationToken ct = default, DateTime? priceAtUtc = null)
         {
-            return BuildCatalogQuery(queryParams, categoryIds).CountAsync(ct);
+            return BuildCatalogQuery(queryParams, categoryIds, priceAtUtc ?? DateTime.UtcNow).CountAsync(ct);
         }
 
         // Catalog Products
-        public Task<List<Product>> GetCatalogProductsAsync(
+        public Task<List<PricedProduct>> GetCatalogProductsAsync(
             ProductListQueryParams queryParams,
             int skip,
             int take,
             List<Guid>? categoryIds,
-            CancellationToken ct = default
+            CancellationToken ct = default,
+            DateTime? priceAtUtc = null
             )
         {
-            IQueryable<Product> query = BuildCatalogQuery(queryParams, categoryIds);
+            IQueryable<PricedProduct> query = BuildCatalogQuery(queryParams, categoryIds, priceAtUtc ?? DateTime.UtcNow);
             // При равных ключах сортировки Id задаёт стабильный порядок для соседних страниц.
-            var sortedQuery = ApplySort(query, queryParams).ThenBy(p => p.Id);
+            var sortedQuery = ApplySort(query, queryParams).ThenBy(p => p.Product.Id);
 
             return sortedQuery
                 .Skip(skip)
@@ -197,7 +207,7 @@ namespace AMZN.Repositories.Products
         }
 
         // 
-        private IQueryable<Product> BuildCatalogQuery(ProductListQueryParams q, List<Guid>? categoryIds)
+        private IQueryable<PricedProduct> BuildCatalogQuery(ProductListQueryParams q, List<Guid>? categoryIds, DateTime nowUtc)
         {
             var query = _db.Products.AsNoTracking();
 
@@ -220,11 +230,6 @@ namespace AMZN.Repositories.Products
                 }
             }
 
-            if (q.MinPrice != null)
-                query = query.Where(p => p.CurrentPrice >= q.MinPrice.Value);
-
-            if (q.MaxPrice != null)
-                query = query.Where(p => p.CurrentPrice <= q.MaxPrice.Value);
 
             if (q.MinRating != null && q.MinRating > 0)
             {
@@ -232,13 +237,19 @@ namespace AMZN.Repositories.Products
 
                 query = query.Where(p =>
                     p.RatingCount > 0 &&
-                    ((decimal)p.RatingSum / p.RatingCount) >= minRating);
+                    p.RatingSum >= minRating * p.RatingCount);
             }
 
-            return query;
+            var priced = query.WithFinalPrice(_db.Discounts, nowUtc);
+            if (q.MinPrice is decimal minPrice)
+                priced = priced.Where(p => p.FinalPrice >= minPrice);
+            if (q.MaxPrice is decimal maxPrice)
+                priced = priced.Where(p => p.FinalPrice <= maxPrice);
+
+            return priced;
         }
 
-        private static IOrderedQueryable<Product> ApplySort(IQueryable<Product> query, ProductListQueryParams q)
+        private static IOrderedQueryable<PricedProduct> ApplySort(IQueryable<PricedProduct> query, ProductListQueryParams q)
         {
             var sort = q.Sort?.Trim().ToLowerInvariant();
 
@@ -248,56 +259,56 @@ namespace AMZN.Repositories.Products
                     return ApplySearchRelevanceSort(query, q.Search);
 
                 return query
-                    .OrderByDescending(p => p.RatingCount)
-                    .ThenByDescending(p => p.CreatedAt);
+                    .OrderByDescending(p => p.Product.RatingCount)
+                    .ThenByDescending(p => p.Product.CreatedAt);
             }
 
             return sort switch
             {
                 "featured" => query
-                    .OrderByDescending(p => p.RatingCount)
-                    .ThenByDescending(p => p.CreatedAt),
+                    .OrderByDescending(p => p.Product.RatingCount)
+                    .ThenByDescending(p => p.Product.CreatedAt),
 
                 "price_asc" => query
-                    .OrderBy(p => p.CurrentPrice),
+                    .OrderBy(p => p.FinalPrice),
 
                 "price_desc" => query
-                    .OrderByDescending(p => p.CurrentPrice),
+                    .OrderByDescending(p => p.FinalPrice),
 
                 "rating" or "rating_desc" => query
-                    .OrderByDescending(p => p.RatingCount > 0
-                        ? ((decimal)p.RatingSum / p.RatingCount)
+                    .OrderByDescending(p => p.Product.RatingCount > 0
+                        ? ((decimal)p.Product.RatingSum / p.Product.RatingCount)
                         : 0m)
-                    .ThenByDescending(p => p.RatingCount),
+                    .ThenByDescending(p => p.Product.RatingCount),
 
                 "newest" => query
-                    .OrderByDescending(p => p.CreatedAt),
+                    .OrderByDescending(p => p.Product.CreatedAt),
 
                 _ => query
-                    .OrderByDescending(p => p.RatingCount)
-                    .ThenByDescending(p => p.CreatedAt)
+                    .OrderByDescending(p => p.Product.RatingCount)
+                    .ThenByDescending(p => p.Product.CreatedAt)
             };
         }
 
-        private static IOrderedQueryable<Product> ApplySearchRelevanceSort(IQueryable<Product> query, string? search)
+        private static IOrderedQueryable<PricedProduct> ApplySearchRelevanceSort(IQueryable<PricedProduct> query, string? search)
         {
             if (string.IsNullOrWhiteSpace(search))
             {
                 return query
-                    .OrderByDescending(p => p.RatingCount)
-                    .ThenByDescending(p => p.CreatedAt);
+                    .OrderByDescending(p => p.Product.RatingCount)
+                    .ThenByDescending(p => p.Product.CreatedAt);
             }
 
             return query
-                .OrderByDescending(p => p.Title == search)
-                .ThenByDescending(p => p.Title.StartsWith(search))
-                .ThenByDescending(p => p.Brand.Name == search)
-                .ThenByDescending(p => p.Brand.Name.StartsWith(search))
-                .ThenByDescending(p => p.Category.Name == search)
-                .ThenByDescending(p => p.Category.Name.StartsWith(search))
-                .ThenByDescending(p => p.RatingCount)
-                .ThenByDescending(p => p.CreatedAt)
-                .ThenBy(p => p.Title);
+                .OrderByDescending(p => p.Product.Title == search)
+                .ThenByDescending(p => p.Product.Title.StartsWith(search))
+                .ThenByDescending(p => p.Product.Brand.Name == search)
+                .ThenByDescending(p => p.Product.Brand.Name.StartsWith(search))
+                .ThenByDescending(p => p.Product.Category.Name == search)
+                .ThenByDescending(p => p.Product.Category.Name.StartsWith(search))
+                .ThenByDescending(p => p.Product.RatingCount)
+                .ThenByDescending(p => p.Product.CreatedAt)
+                .ThenBy(p => p.Product.Title);
         }
 
         // Prodcut Ratings
@@ -430,6 +441,17 @@ namespace AMZN.Repositories.Products
                     .ThenByDescending(x => x.CreatedAt)
                     .ThenByDescending(x => x.Id)
             };
+        }
+
+        public Task<Dictionary<Guid, decimal>> GetFinalPricesAsync(Guid[] productIds, DateTime nowUtc)
+        {
+            if (productIds.Length == 0)
+                return Task.FromResult(new Dictionary<Guid, decimal>());
+
+            return _db.Products.AsNoTracking().Where(p => productIds.Contains(p.Id))
+                .WithFinalPrice(_db.Discounts, nowUtc)
+                .Select(row => new { row.Product.Id, row.FinalPrice })
+                .ToDictionaryAsync(row => row.Id, row => row.FinalPrice);
         }
 
         public Task<List<Product>> GetProductsForUpdateAsync(Guid[] productIds)

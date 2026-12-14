@@ -22,7 +22,8 @@ public class AdminCategoryRepository
             .ThenBy(category => category.Id)
             .Select(category => new CatalogRow(category.Id, category.ParentId, category.Name, category.ImageUrl,
                 category.CreatedAt, category.Products.Count,
-                _db.CategoryDiscounts.Any(link => link.CategoryId == category.Id)))
+                _db.CategoryDiscounts.Any(link => link.CategoryId == category.Id)
+                    || _db.Discounts.Any(discount => discount.CategoryId == category.Id)))
             .ToListAsync(ct);
     }
 
@@ -52,7 +53,8 @@ public class AdminCategoryRepository
             .Select(category => new DeleteDependencies(
                 _db.Categories.Any(child => child.ParentId == category.Id),
                 category.Products.Any(),
-                _db.CategoryDiscounts.Any(link => link.CategoryId == category.Id)))
+                _db.CategoryDiscounts.Any(link => link.CategoryId == category.Id)
+                    || _db.Discounts.Any(discount => discount.CategoryId == category.Id)))
             .SingleOrDefaultAsync(ct);
     }
 

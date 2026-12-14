@@ -10,8 +10,7 @@
         public string? Description { get; set; }
         public int StockQuantity { get; set; }
 
-        public decimal CurrentPrice { get; set; }
-        public decimal? OriginalPrice { get; set; }             // null ->  скидки нет
+        public decimal Price { get; set; }
 
         public string PrimaryImageUrl { get; set; } = null!;
 

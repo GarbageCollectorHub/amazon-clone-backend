@@ -1,4 +1,4 @@
-﻿using AMZN.Data.Entities;
+using AMZN.Data.Entities;
 using AMZN.DTOs.Common;
 using AMZN.DTOs.Products;
 using AMZN.DTOs.Products.Reviews;
@@ -12,13 +12,14 @@ namespace AMZN.Repositories.Products
         void Add(Product product);
         void Update(Product product);
         void Remove(Product product);
+        Task RemoveProductDiscountsAsync(Guid productId, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken cancellationToken = default);
 
         Task<List<Product>> GetByCategoryAsync(Guid categoryId, int skip, int take);
 
         Task<Product?> GetByIdAsync(Guid id);
         Task<Product?> GetByIdWithImagesAsync(Guid id);
-        Task<Product?> GetDetailsByIdAsync(Guid id, CancellationToken ct = default);
+        Task<PricedProduct?> GetDetailsByIdAsync(Guid id, CancellationToken ct = default);
 
         Task<bool> ExistsAsync(Guid id, CancellationToken ct = default);
         Task<bool> TitleExistsAsync(string title);
@@ -31,8 +32,8 @@ namespace AMZN.Repositories.Products
         void AddProductImages(IEnumerable<ProductImage> productImages);
 
         // Catalog Page
-        Task<int> CountCatalogProductsAsync(ProductListQueryParams queryParams, List<Guid>? categoryIds, CancellationToken ct = default);
-        Task<List<Product>> GetCatalogProductsAsync(ProductListQueryParams queryParams,int skip, int take, List<Guid>? categoryIds, CancellationToken ct = default);
+        Task<int> CountCatalogProductsAsync(ProductListQueryParams queryParams, List<Guid>? categoryIds, CancellationToken ct = default, DateTime? priceAtUtc = null);
+        Task<List<PricedProduct>> GetCatalogProductsAsync(ProductListQueryParams queryParams,int skip, int take, List<Guid>? categoryIds, CancellationToken ct = default, DateTime? priceAtUtc = null);
         Task<List<Brand>> GetCatalogBrandsAsync(List<Guid>? categoryIds, CancellationToken ct = default);
 
         // Product Rating
@@ -47,6 +48,7 @@ namespace AMZN.Repositories.Products
         Task<ProductReview?> GetUserReviewAsync(Guid productId, Guid userId);
         Task<ReviewDto?> GetUserReviewDtoAsync(Guid productId, Guid userId);
         void AddReview(ProductReview review);
+        Task<Dictionary<Guid, decimal>> GetFinalPricesAsync(Guid[] productIds, DateTime nowUtc);
         Task<List<Product>> GetProductsForUpdateAsync(Guid[] productIds);
 
     }

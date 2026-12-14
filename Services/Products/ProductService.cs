@@ -30,7 +30,7 @@ namespace AMZN.Services.Products
 
         public async Task<ProductDetailsDto> GetByIdAsync(Guid id, CancellationToken ct)
         {
-            Product? product = await _productRepository.GetDetailsByIdAsync(id, ct);
+            var product = await _productRepository.GetDetailsByIdAsync(id, ct);
 
             if (product == null)
                 throw new ApiException(ErrorCodes.ProductNotFound, "Product not found", StatusCodes.Status404NotFound);
@@ -59,8 +59,10 @@ namespace AMZN.Services.Products
             if (q.CategoryId != null)
                 categoryIds = await _categoryRepository.GetCategoryTreeIdsAsync(q.CategoryId.Value, ct);
 
-            int total = await _productRepository.CountCatalogProductsAsync(queryParams, categoryIds, ct);
-            List<Product> items = await _productRepository.GetCatalogProductsAsync(queryParams, skip, q.PageSize, categoryIds, ct);
+            // Количество и страница должны видеть скидки на один момент, даже на границе акции.
+            var nowUtc = DateTime.UtcNow;
+            int total = await _productRepository.CountCatalogProductsAsync(queryParams, categoryIds, ct, nowUtc);
+            var items = await _productRepository.GetCatalogProductsAsync(queryParams, skip, q.PageSize, categoryIds, ct, nowUtc);
 
             return new PagedResult<ProductCardDto>
             {

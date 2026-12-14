@@ -24,7 +24,7 @@ I also built the MVC product editor and integrated Azure Blob Storage for produc
 
 ### MVC admin panel (this repository)
 
-The Razor MVC panel is part of the backend. Sellers can manage their own listings; admins can also manage brands, categories and discounts.
+The Razor MVC panel is part of the backend. Sellers can manage their own listings and discounts. Admins also manage brands and categories.
 
 #### Management dashboard
 
@@ -166,7 +166,7 @@ Click any preview to open the full-size screenshot.
 - User profiles, delivery addresses, and demo payment-method records.
 - Shopping cart, order creation, confirmation, cancellation, and order history.
 - MVC management pages for products, categories, brands, and discounts, with light and dark themes.
-- Discount date checks at startup, with optional periodic checks.
+- Seller discounts on one product or on the seller's products in a category.
 
 ### MVC management interface
 
@@ -226,7 +226,7 @@ The diagram shows the SQL Server schema before the image upload usage table was 
 
 Question previews show up to three answers per question. The database query handles sorting and the three-answer limit.
 
-A background service checks discount dates once when the application starts. Set `Discounts:EnablePeriodicChecks` to `true` to repeat the check every minute while the application is running. The service applies or removes discounts based on their start and end dates.
+A seller discount has a start and end date. The store checks these dates when it reads prices. If two discounts match, it uses the higher one.
 
 ## API explorer
 
@@ -390,3 +390,20 @@ For API access, register through `POST /api/auth/register` or sign in through `P
 For a local management demo, create an account at `/Admin/SignUp`, select the `Admin` role, and sign in through the MVC interface. Create categories and brands before adding products. Creating categories and products with images requires configured Blob Storage.
 
 A new database starts without catalog data. Use test account and payment details when trying the demo features.
+
+#### Products appear in the catalog but not on the storefront home page
+
+`GET /api/home` can return **200 OK with empty lists** even when the catalog has products.
+Home page collections require stock above zero, at least one rating and an average rating
+**strictly above 2.5 out of 5**. An average of 2.5 does not qualify.
+**Under $20** also requires a price of $20 or less after discounts.
+
+To check this on a fresh database:
+
+1. Add a product with stock above zero. Find its ID in `GET /api/products`.
+2. In Swagger, sign in as a different user and use **Authorize** with their access token.
+   Sellers cannot rate their own products.
+3. Send `PUT /api/products/{productId}/rating` with `{ "rating": 4 }`.
+4. Check `GET /api/home` again. A cached response may take up to 15 seconds to change.
+
+This rule applies to the storefront, not the admin dashboard.

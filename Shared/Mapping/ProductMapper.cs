@@ -3,31 +3,30 @@ using AMZN.DTOs.Brands;
 using AMZN.DTOs.Common;
 using AMZN.DTOs.Products;
 using AMZN.DTOs.Search;
+using AMZN.Repositories.Products.Queries;
 
 namespace AMZN.Shared.Mapping
 {
     public static class ProductMapper
     {
 
-        public static ProductCardDto ToCardDto(this Product p)
+        public static ProductCardDto ToCardDto(this PricedProduct row)
         {
+            Product p = row.Product;
             return new ProductCardDto
             {
                 Id = p.Id,
                 Title = p.Title,
                 Rating = CalcRatingHalfStep(p.RatingSum, p.RatingCount),
-                Price = new PriceDto
-                {
-                    Current = p.CurrentPrice,
-                    Original = CalcOriginalPrice(p.CurrentPrice, p.OriginalPrice),
-                },
+                Price = MapPrice(row),
 
                 Image = new ImageUrlDto { Url = p.PrimaryImageUrl }
             };
         }
 
-        public static ProductDetailsDto ToDetailsDto(this Product p)
+        public static ProductDetailsDto ToDetailsDto(this PricedProduct row)
         {
+            Product p = row.Product;
             return new ProductDetailsDto
             {
                 Id = p.Id,
@@ -35,11 +34,7 @@ namespace AMZN.Shared.Mapping
                 Description = p.Description,
                 Rating = CalcRatingHalfStep(p.RatingSum, p.RatingCount),
                 RatingCount = p.RatingCount,
-                Price = new PriceDto
-                {
-                    Current = p.CurrentPrice,
-                    Original = CalcOriginalPrice(p.CurrentPrice, p.OriginalPrice)
-                },
+                Price = MapPrice(row),
 
                 StockQuantity = p.StockQuantity,
                 IsInStock = p.StockQuantity > 0,
@@ -65,17 +60,14 @@ namespace AMZN.Shared.Mapping
             };
         }
 
-        public static SearchProductSuggestionDto ToSearchSuggestionDto(this Product p)
+        public static SearchProductSuggestionDto ToSearchSuggestionDto(this PricedProduct row)
         {
+            Product p = row.Product;
             return new SearchProductSuggestionDto
             {
                 Id = p.Id,
                 Title = p.Title,
-                Price = new PriceDto
-                {
-                    Current = p.CurrentPrice,
-                    Original = CalcOriginalPrice(p.CurrentPrice, p.OriginalPrice)
-                },
+                Price = MapPrice(row),
                 Image = new ImageUrlDto
                 {
                     Url = p.PrimaryImageUrl
@@ -104,13 +96,9 @@ namespace AMZN.Shared.Mapping
             return Math.Round(avg * 2m, MidpointRounding.AwayFromZero) / 2m;
         }
 
-        // original = цена до скидки, если скидки нет -> равна Current
-        private static decimal CalcOriginalPrice(decimal current, decimal? original)
+        private static PriceDto MapPrice(PricedProduct row)
         {
-            if (original != null && original.Value > current)
-                return original.Value;
-
-            return current;
+            return new PriceDto { Current = row.FinalPrice, Original = row.Product.Price };
         }
 
 

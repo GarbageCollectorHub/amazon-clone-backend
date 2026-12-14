@@ -2,6 +2,7 @@
 using AMZN.DTOs.Home;
 using AMZN.DTOs.Products;
 using AMZN.Repositories.Home;
+using AMZN.Repositories.Products.Queries;
 using AMZN.Shared.Mapping;
 
 namespace AMZN.Services.Home
@@ -47,8 +48,8 @@ namespace AMZN.Services.Home
             List<HomeCategoryBlockDto> categoryBlocks = await BuildCategoryBlocksAsync(blockCategories, subcategoriesByParentId, ct);
 
             // Popular products и More products используют одинаковый рейтинг и порядок; топ-3 берём из топ-7.
-            List<Product> moreProducts = await _homeRepository.GetTopRatedProductsAsync(HomeMinRating, MoreProductsCount, ct);
-            List<Product> productsUnderTwenty = await _homeRepository.GetTopRatedProductsUnderPriceAsync(UnderTwentyMaxPrice, HomeMinRating, ProductsUnderTwentyCount, ct);
+            List<PricedProduct> moreProducts = await _homeRepository.GetTopRatedProductsAsync(HomeMinRating, MoreProductsCount, ct);
+            List<PricedProduct> productsUnderTwenty = await _homeRepository.GetTopRatedProductsUnderPriceAsync(UnderTwentyMaxPrice, HomeMinRating, ProductsUnderTwentyCount, ct);
 
             // Popular categories без top 3
             List<HomeCategoryCardDto> popularCategories = BuildPopularCategories(categories, categoryCountsById, topCategoryIds);
@@ -70,13 +71,13 @@ namespace AMZN.Services.Home
             if (productIds.Count == 0)
                 return new List<ProductCardDto>();
 
-            List<Product> products = await _homeRepository.GetProductsByIdsAsync(productIds, ct);
-            Dictionary<Guid, Product> productsById = products.ToDictionary(x => x.Id);
+            List<PricedProduct> products = await _homeRepository.GetProductsByIdsAsync(productIds, ct);
+            Dictionary<Guid, PricedProduct> productsById = products.ToDictionary(x => x.Product.Id);
             List<ProductCardDto> result = new List<ProductCardDto>(productIds.Count);
 
             foreach (Guid productId in productIds)
             {
-                if (productsById.TryGetValue(productId, out Product? product))
+                if (productsById.TryGetValue(productId, out PricedProduct? product))
                     result.Add(product.ToCardDto());
             }
 
@@ -91,7 +92,7 @@ namespace AMZN.Services.Home
             foreach (Category blockCategory in blockCategories)
             {
                 List<Guid> categoryTreeIds = GetCategoryTreeIds(blockCategory.Id, subcategoriesByParentId);
-                List<Product> blockProducts = await _homeRepository.GetTopRatedProductsForCategoriesAsync(categoryTreeIds, HomeMinRating, CategoryBlockProductsCount, ct);
+                List<PricedProduct> blockProducts = await _homeRepository.GetTopRatedProductsForCategoriesAsync(categoryTreeIds, HomeMinRating, CategoryBlockProductsCount, ct);
 
                 if (blockProducts.Count == 0)
                     continue;
@@ -320,7 +321,7 @@ namespace AMZN.Services.Home
             }               
         }
 
-        private static List<ProductCardDto> MapProductCards(IEnumerable<Product> products)
+        private static List<ProductCardDto> MapProductCards(IEnumerable<PricedProduct> products)
         {
             return products.Select(x => x.ToCardDto()).ToList();
         }

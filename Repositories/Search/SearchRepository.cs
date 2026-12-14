@@ -1,5 +1,6 @@
 ﻿using AMZN.Data;
 using AMZN.Data.Entities;
+using AMZN.Repositories.Products.Queries;
 using AMZN.Shared.Helpers.Search;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,7 +15,7 @@ namespace AMZN.Repositories.Search
             _db = db;
         }
 
-        public Task<List<Product>> GetProductSuggestionsAsync(string query, int take, CancellationToken ct = default)
+        public Task<List<PricedProduct>> GetProductSuggestionsAsync(string query, int take, CancellationToken ct = default)
         {
             var tokens = SearchQueryHelper.SplitTokens(query);
 
@@ -42,6 +43,7 @@ namespace AMZN.Repositories.Search
                 .ThenByDescending(p => p.CreatedAt)
                 .ThenBy(p => p.Title)
                 .Take(take)
+                .WithFinalPrice(_db.Discounts, DateTime.UtcNow)
                 .ToListAsync(ct);
         }
 

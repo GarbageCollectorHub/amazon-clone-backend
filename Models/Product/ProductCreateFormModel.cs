@@ -26,12 +26,8 @@ namespace AMZN.Models.Product
         public Guid? CategoryId { get; set; }
 
 
-        [Range(typeof(decimal), ProductLimits.CreatePriceMin, ProductLimits.PriceMax, ErrorMessage = "CurrentPrice must be between {1} and {2}")]
-        public decimal CurrentPrice { get; set; }
-
-
-        [Range(typeof(decimal), ProductLimits.CreatePriceMin, ProductLimits.PriceMax, ErrorMessage = "OriginalPrice must be between {1} and {2}")]
-        public decimal? OriginalPrice { get; set; }
+        [Range(typeof(decimal), ProductLimits.CreatePriceMin, ProductLimits.PriceMax, ErrorMessage = "Price must be between {1} and {2}")]
+        public decimal Price { get; set; }
 
 
         [RequiredFile(ErrorMessage = "Primary image is required")]
@@ -45,15 +41,6 @@ namespace AMZN.Models.Product
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            // OriginalPrice >= CurrentPrice
-            if (OriginalPrice is > 0 && OriginalPrice < CurrentPrice)
-            {
-                yield return new ValidationResult(
-                    "OriginalPrice must be >= CurrentPrice",
-                    new[] { nameof(OriginalPrice), nameof(CurrentPrice) }
-                );
-            }
-
             if (Images == null || Images.Count == 0)
                 yield break;
 

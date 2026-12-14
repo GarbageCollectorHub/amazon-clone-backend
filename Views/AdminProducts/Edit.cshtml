@@ -87,21 +87,12 @@
                     <h2 class="panel__title" id="product-pricing-title">Pricing and stock</h2>
                     <div class="form-grid">
                         <div class="field-group">
-                            <label asp-for="Form.CurrentPrice" class="form-label">Current price</label>
+                            <label asp-for="Form.Price" class="form-label">Price</label>
                             <div class="price-input">
                                 <span aria-hidden="true">$</span>
-                                <input asp-for="Form.CurrentPrice" class="form-control" type="number" min="@ProductLimits.PriceMin" step="0.01" />
+                                <input asp-for="Form.Price" class="form-control" type="number" min="@ProductLimits.PriceMin" step="0.01" />
                             </div>
-                            <span asp-validation-for="Form.CurrentPrice" class="text-danger"></span>
-                        </div>
-                        <div class="field-group">
-                            <label asp-for="Form.OriginalPrice" class="form-label">Original price <span class="field-optional">(optional)</span>
-                            </label>
-                            <div class="price-input">
-                                <span aria-hidden="true">$</span>
-                                <input asp-for="Form.OriginalPrice" class="form-control" type="number" min="@ProductLimits.PriceMin" step="0.01" />
-                            </div>
-                            <span asp-validation-for="Form.OriginalPrice" class="text-danger"></span>
+                            <span asp-validation-for="Form.Price" class="text-danger"></span>
                         </div>
                         <div class="field-group">
                             <label asp-for="Form.StockQuantity" class="form-label">Stock quantity</label>
