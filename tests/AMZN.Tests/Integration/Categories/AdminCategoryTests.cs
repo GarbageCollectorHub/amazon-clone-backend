@@ -1,3 +1,4 @@
+using AMZN.Tests.Infrastructure;
 using System.Data.Common;
 using System.Net;
 using System.Net.Http.Headers;
@@ -22,7 +23,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Integration.Categories;
 
 public class AdminCategoryTests
 {

@@ -1,7 +1,9 @@
 using AMZN.Shared.Validation.Files;
 using Xunit;
 
-namespace AMZN.Tests;
+using AMZN.Tests.Infrastructure;
+
+namespace AMZN.Tests.Unit.Uploads;
 
 public class ImageFileRulesTests
 {

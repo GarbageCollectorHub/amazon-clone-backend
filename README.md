@@ -264,9 +264,28 @@ Run the tests from the project root:
 dotnet test AMZN.sln
 ```
 
-The tests cover image validation, shared limits across request models and EF Core, JWT handling, forwarded headers and request limits. HTTP tests also check shared counters, 429 responses and the 25 MB request limit (26,214,400 bytes).
+Tests in `tests/AMZN.Tests` are grouped by feature:
 
-Some HTTP tests start a local server to check the total request size. The default test run needs no SQL Server, Azure or secret settings. To run the SQL tests for the upload quota, pagination, checkout and discounts on Windows, install SQL Server LocalDB and set `AMZN_TEST_LOCALDB=1`. These tests use temporary databases, not the application database.
+- `Unit` checks individual rules and services without a running server or database.
+- `Integration` checks how parts of the app work together, including HTTP requests and SQL queries.
+- `Infrastructure` contains shared tools for test servers, temporary databases and sample data.
+
+To run only unit tests, use `dotnet test AMZN.sln --filter "FullyQualifiedName~AMZN.Tests.Unit."`.
+
+Some HTTP tests start a local server to check the total request size. The default test run needs no SQL Server, Azure or secret settings.
+
+Tests marked with `[LocalDbFact]` or `[LocalDbTheory]` are skipped unless `AMZN_TEST_LOCALDB` is set to `1`.
+To include them, install SQL Server Express LocalDB on Windows and run in PowerShell:
+
+```powershell
+$env:AMZN_TEST_LOCALDB = "1"
+dotnet test AMZN.sln
+```
+
+Each SQL test creates its own temporary database on `(localdb)\MSSQLLocalDB` and removes it after the test.
+You do not need to create a database or change the application connection string.
+If you enable these tests without a working LocalDB instance, they fail instead of being skipped.
+To return to the default run in the same terminal, use `Remove-Item Env:AMZN_TEST_LOCALDB`.
 
 See [deployment checks](docs/deployment-checks.md) for the manual IP and rate-limit check after publishing.
 

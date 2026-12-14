@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Integration.Dashboard;
 
 public class DatabaseReadinessTests
 {

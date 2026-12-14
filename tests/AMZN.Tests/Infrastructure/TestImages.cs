@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Infrastructure;
 
 internal static class TestImages
 {

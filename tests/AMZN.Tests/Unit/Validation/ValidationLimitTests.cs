@@ -11,7 +11,7 @@ using AMZN.Models.User;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Unit.Validation;
 
 public class ValidationLimitTests
 {

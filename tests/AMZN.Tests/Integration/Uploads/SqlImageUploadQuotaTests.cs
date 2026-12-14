@@ -5,7 +5,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace AMZN.Tests;
+using AMZN.Tests.Infrastructure;
+
+namespace AMZN.Tests.Integration.Uploads;
 
 public class SqlImageUploadQuotaTests
 {
@@ -62,37 +64,19 @@ public class SqlImageUploadQuotaTests
 
     private static async Task WithLocalDatabase(Func<IServiceScopeFactory, Task> test)
     {
-        // Never use the app connection string. Each test owns a new LocalDB database and removes only that database.
-        string connectionString = $@"Server=(localdb)\MSSQLLocalDB;Database=AmznQuotaTests_{Guid.NewGuid():N};Integrated Security=True;TrustServerCertificate=True;";
-        await using var services = new ServiceCollection()
-            .AddDbContext<DataContext>(options => options.UseSqlServer(connectionString))
-            .BuildServiceProvider();
-        await using var scope = services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<DataContext>();
-
-        try
+        await LocalDatabase.RunAsync(async db =>
         {
-            await db.Database.MigrateAsync();
+            var connection = db.Database.GetConnectionString();
+            await using var services = new ServiceCollection()
+                .AddDbContext<DataContext>(options => options.UseSqlServer(connection))
+                .BuildServiceProvider();
             await test(services.GetRequiredService<IServiceScopeFactory>());
-        }
-        finally
-        {
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 
     private sealed class TestClock(DateTimeOffset utcNow) : TimeProvider
     {
         public DateTimeOffset UtcNow { get; set; } = utcNow;
         public override DateTimeOffset GetUtcNow() => UtcNow;
-    }
-
-    private sealed class LocalDbFactAttribute : FactAttribute
-    {
-        public LocalDbFactAttribute()
-        {
-            if (Environment.GetEnvironmentVariable("AMZN_TEST_LOCALDB") != "1")
-                Skip = "Set AMZN_TEST_LOCALDB=1 to run the quota tests against SQL Server LocalDB.";
-        }
     }
 }

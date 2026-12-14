@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Infrastructure.Http;
 
 // Настоящий Kestrel на случайном localhost-порту: нужен там, где TestServer не проверяет сетевые ограничения.
 internal sealed class LocalHttpTestHost : IAsyncDisposable

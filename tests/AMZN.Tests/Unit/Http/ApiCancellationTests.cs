@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Unit.Http;
 
 public class ApiCancellationTests
 {

@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Integration.Auth;
 
 public class AdminAntiforgeryTests
 {

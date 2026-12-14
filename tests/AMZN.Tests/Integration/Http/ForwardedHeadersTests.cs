@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Integration.Http;
 
 public class ForwardedHeadersTests
 {

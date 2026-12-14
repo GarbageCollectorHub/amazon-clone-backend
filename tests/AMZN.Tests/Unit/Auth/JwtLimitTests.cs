@@ -3,7 +3,7 @@ using AMZN.Security.Tokens;
 using Microsoft.Extensions.Configuration;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Unit.Auth;
 
 public class JwtLimitTests
 {

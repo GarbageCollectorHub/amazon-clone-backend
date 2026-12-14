@@ -3,7 +3,9 @@ using AMZN.Models.Category;
 using AMZN.Models.Product;
 using Xunit;
 
-namespace AMZN.Tests;
+using AMZN.Tests.Infrastructure;
+
+namespace AMZN.Tests.Unit.Uploads;
 
 public class ImageUploadFormTests
 {

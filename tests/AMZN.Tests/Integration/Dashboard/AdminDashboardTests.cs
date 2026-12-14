@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Integration.Dashboard;
 
 public class AdminDashboardTests
 {

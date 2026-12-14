@@ -12,7 +12,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Integration.Http;
 
 public class ExceptionHandlingTests
 {

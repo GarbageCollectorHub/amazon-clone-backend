@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Infrastructure.Http;
 
 // Принимает тестовую форму только после чтения её файлов. Ничего не записывает в БД или Blob.
 [ApiController]

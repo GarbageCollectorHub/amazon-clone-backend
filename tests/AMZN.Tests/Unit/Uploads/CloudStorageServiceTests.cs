@@ -3,7 +3,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
-namespace AMZN.Tests;
+using AMZN.Tests.Infrastructure;
+
+namespace AMZN.Tests.Unit.Uploads;
 
 public class CloudStorageServiceTests
 {

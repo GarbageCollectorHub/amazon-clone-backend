@@ -1,7 +1,8 @@
+using AMZN.Tests.Infrastructure.Http;
 using System.Net;
 using Xunit;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Integration.RateLimiting;
 
 public class CatalogWriteRateLimitTests
 {

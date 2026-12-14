@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using ApiAuthController = AMZN.Controllers.Api.AuthController;
 
-namespace AMZN.Tests;
+namespace AMZN.Tests.Infrastructure.Http;
 
 // Локальный HTTP-стенд: реальные middleware и Razor-страница 429, но вместо действий контроллеров - ответ 200.
 // Так проверяем ограничения запросов без регистрации пользователей, работы с БД или загрузки файлов в Azure.

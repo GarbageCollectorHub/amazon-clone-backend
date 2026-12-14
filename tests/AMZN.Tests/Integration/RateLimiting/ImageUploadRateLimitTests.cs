@@ -1,7 +1,9 @@
 using System.Net;
 using Xunit;
 
-namespace AMZN.Tests;
+using AMZN.Tests.Infrastructure.Http;
+
+namespace AMZN.Tests.Integration.RateLimiting;
 
 public class ImageUploadRateLimitTests
 {
