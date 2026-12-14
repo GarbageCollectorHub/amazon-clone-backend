@@ -1,4 +1,4 @@
-using AMZN.Data.Entities;
+﻿using AMZN.Data.Entities;
 using AMZN.Models.Product;
 using AMZN.Repositories.Brands;
 using AMZN.Repositories.Categories;
@@ -366,7 +366,8 @@ namespace AMZN.Services.Admin
                 throw;
             }
 
-            await DeleteBlobFileBestEffortAsync(oldPrimaryImageUrl, CancellationToken.None);
+            if (oldPrimaryImageUrl != null)
+                await DeleteReplacedImageAsync(oldPrimaryImageUrl);
             await DeleteBlobFilesBestEffortAsync(deletedExistingImageUrls, CancellationToken.None);
         }
 
@@ -419,6 +420,21 @@ namespace AMZN.Services.Admin
             return result;
         }
 
+
+        private async Task DeleteReplacedImageAsync(string url)
+        {
+            // Проверяем после сохранения: сам товар уже ссылается на новое фото.
+            // Если проверить ссылки не удалось, сохраняем файл и не отменяем успешную правку.
+            try
+            {
+                if (!await _products.IsImageInUseAsync(url, CancellationToken.None))
+                    await DeleteBlobFileBestEffortAsync(url, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not clean up the previous product image");
+            }
+        }
 
         private async Task DeleteBlobFileBestEffortAsync(string? fileUrl, CancellationToken cancellationToken)
         {

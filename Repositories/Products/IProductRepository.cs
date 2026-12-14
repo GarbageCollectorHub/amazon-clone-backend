@@ -1,4 +1,4 @@
-using AMZN.Data.Entities;
+﻿using AMZN.Data.Entities;
 using AMZN.DTOs.Common;
 using AMZN.DTOs.Products;
 using AMZN.DTOs.Products.Reviews;
@@ -13,6 +13,7 @@ namespace AMZN.Repositories.Products
         void Update(Product product);
         void Remove(Product product);
         Task RemoveProductDiscountsAsync(Guid productId, CancellationToken ct);
+        Task<bool> IsImageInUseAsync(string url, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken cancellationToken = default);
 
         Task<List<Product>> GetByCategoryAsync(Guid categoryId, int skip, int take);

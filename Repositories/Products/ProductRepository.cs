@@ -1,4 +1,4 @@
-using AMZN.Data;
+﻿using AMZN.Data;
 using AMZN.Data.Entities;
 using AMZN.DTOs.Common;
 using AMZN.DTOs.Products;
@@ -37,6 +37,13 @@ namespace AMZN.Repositories.Products
         public void Remove(Product product)
         {
             _db.Products.Remove(product);
+        }
+
+        public async Task<bool> IsImageInUseAsync(string url, CancellationToken ct)
+        {
+            return await _db.OrderItems.AnyAsync(item => item.ProductImage == url, ct)
+                || await _db.Products.AnyAsync(p => p.PrimaryImageUrl == url, ct)
+                || await _db.Products.SelectMany(p => p.Images).AnyAsync(image => image.Url == url, ct);
         }
 
         public async Task RemoveProductDiscountsAsync(Guid productId, CancellationToken ct)
