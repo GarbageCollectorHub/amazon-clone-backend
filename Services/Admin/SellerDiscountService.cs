@@ -15,16 +15,25 @@ public sealed class SellerDiscountService(DataContext db, TimeProvider clock)
     public async Task<DiscountList> ListAsync(Guid sellerId, DiscountStatus filter, CancellationToken ct)
     {
         var now = clock.GetUtcNow().UtcDateTime;
-        var discounts = Owned(sellerId).AsNoTracking();
-        discounts = filter switch
+        var discounts = Rows(Owned(sellerId).AsNoTracking(), now);
+        Dictionary<DiscountStatus, int> counts;
+        List<DiscountRow> rows;
+        if (filter == DiscountStatus.All)
         {
-            DiscountStatus.Active => discounts.Where(d => d.StartDate <= now && now < d.EndDate),
-            DiscountStatus.Scheduled => discounts.Where(d => d.StartDate > now),
-            DiscountStatus.Ended => discounts.Where(d => d.EndDate <= now),
-            _ => discounts
-        };
-        var rows = await Rows(discounts, now).ToListAsync(ct);
-        return new DiscountList(filter, rows);
+            // На вкладке All уже есть все строки продавца, второй запрос за счётчиками не нужен.
+            rows = await discounts.ToListAsync(ct);
+            counts = rows.CountBy(d => d.Status).ToDictionary();
+        }
+        else
+        {
+            counts = await discounts.GroupBy(d => d.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(g => g.Status, g => g.Count, ct);
+            rows = await discounts.Where(d => d.Status == filter).ToListAsync(ct);
+        }
+
+        counts[DiscountStatus.All] = counts.Values.Sum();
+        return new DiscountList(filter, rows, counts);
     }
 
     public Task<DiscountRow?> FindAsync(Guid sellerId, Guid id, CancellationToken ct)
@@ -35,15 +44,28 @@ public sealed class SellerDiscountService(DataContext db, TimeProvider clock)
 
     private IQueryable<DiscountRow> Rows(IQueryable<Discount> discounts, DateTime now)
     {
-        return discounts.OrderBy(d => d.StartDate > now ? 1 : d.EndDate <= now ? 2 : 0)
-            .ThenByDescending(d => d.CreatedAt).ThenBy(d => d.Id)
-            .Select(d => new DiscountRow(d.Id, d.Name,
-                d.ProductId.HasValue
-                    ? db.Products.Where(p => p.Id == d.ProductId).Select(p => p.Title).First()
-                    : db.Categories.Where(c => c.Id == d.CategoryId).Select(c => c.Name).First(),
-                d.ProductId.HasValue, d.DiscountPercent, d.StartDate, d.EndDate,
-                d.StartDate > now ? DiscountStatus.Scheduled : d.EndDate <= now ? DiscountStatus.Ended : DiscountStatus.Active,
-                d.Description));
+        // Одна граница времени и одно правило статуса для счётчиков, фильтра и самих строк.
+        return discounts.Select(d => new
+            {
+                Discount = d,
+                Status = d.StartDate > now ? DiscountStatus.Scheduled :
+                    d.EndDate <= now ? DiscountStatus.Ended : DiscountStatus.Active
+            })
+            .OrderBy(item => item.Status).ThenByDescending(item => item.Discount.CreatedAt).ThenBy(item => item.Discount.Id)
+            .Select(item => new DiscountRow
+            {
+                Id = item.Discount.Id,
+                Name = item.Discount.Name,
+                Target = item.Discount.ProductId.HasValue
+                    ? db.Products.Where(p => p.Id == item.Discount.ProductId).Select(p => p.Title).First()
+                    : db.Categories.Where(c => c.Id == item.Discount.CategoryId).Select(c => c.Name).First(),
+                IsProduct = item.Discount.ProductId.HasValue,
+                Percent = item.Discount.DiscountPercent,
+                StartUtc = item.Discount.StartDate,
+                EndUtc = item.Discount.EndDate,
+                Status = item.Status,
+                Description = item.Discount.Description
+            });
     }
 
     public async Task<DiscountEditor> EditorAsync(Guid sellerId, Guid? id, SellerDiscountForm form, CancellationToken ct)

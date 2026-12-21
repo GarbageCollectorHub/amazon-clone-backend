@@ -549,6 +549,66 @@ textarea.form-control {
 .table-wrap {
     overflow-x: auto;
 }
+.list-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-inline: 20px;
+    border-bottom: 1px solid var(--ui-border);
+}
+.list-tabs {
+    display: flex;
+    gap: 30px;
+    min-width: 0;
+    overflow-x: auto;
+}
+.list-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 75px;
+    padding-top: 3px;
+    border-bottom: 3px solid transparent;
+    color: var(--ui-text);
+    text-decoration: none;
+    white-space: nowrap;
+    outline-offset: -3px;
+}
+.list-tabs span {
+    color: var(--ui-muted);
+    font-weight: 400;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.list-tabs a:hover { border-color: var(--ui-muted); }
+.list-tabs a[aria-current="page"] {
+    color: var(--ui-selected-text);
+    font-weight: 700;
+    border-color: var(--ui-accent);
+}
+.list-tabs a[aria-current="page"] span { color: inherit; }
+@media (max-width: 767.98px) {
+    .list-toolbar {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        padding: 12px 14px 0;
+        gap: 4px;
+    }
+    .list-toolbar > .action-button { align-self: flex-end; }
+    .list-tabs { gap: 18px; }
+    .list-tabs a { font-size: 14px; min-height: 50px; gap: 5px; }
+    .list-tabs span { font-size: 12px; }
+}
+@media (max-width: 399.98px) {
+    .list-tabs { justify-content: space-between; gap: 8px; }
+    .list-tabs a {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0;
+        min-height: 58px;
+    }
+}
 .management-table {
     width: 100%;
     border-collapse: collapse;

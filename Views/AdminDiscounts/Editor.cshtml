@@ -54,8 +54,9 @@
         </div>
         <div class="field-group">
             <label asp-for="Form.Percent" class="form-label">Discount (%)</label>
-            <input asp-for="Form.Percent" type="number" min="@CatalogLimits.DiscountPercentMin" max="@CatalogLimits.DiscountPercentMax" class="form-control" data-discount-percent />
+            <input asp-for="Form.Percent" type="number" min="@CatalogLimits.DiscountPercentMin" max="@CatalogLimits.DiscountPercentMax" class="form-control" data-discount-percent aria-describedby="discount-rule" />
             <span asp-validation-for="Form.Percent" class="text-danger"></span>
+            <partial name="_DiscountRule" />
         </div>
         <div class="form-grid form-grid--2">
             <div class="field-group">

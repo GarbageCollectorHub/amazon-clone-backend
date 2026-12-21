@@ -21,7 +21,7 @@ if (editor) {
         } else if (Number.isFinite(price) && percent.validity.valid && Number.isFinite(amount)) {
             // Use integer cents so the preview rounds a half cent the same way as checkout.
             const finalPrice = Math.floor((Math.round(price * 100) * (100 - amount) + 50) / 100) / 100;
-            preview.textContent = `${dollars.format(price)} → ${dollars.format(finalPrice)}`;
+            preview.textContent = `Price with this discount: ${dollars.format(price)} → ${dollars.format(finalPrice)}`;
         } else {
             preview.textContent = '';
         }

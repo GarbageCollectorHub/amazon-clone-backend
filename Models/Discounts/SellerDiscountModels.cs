@@ -6,9 +6,18 @@ namespace AMZN.Models.Discounts;
 
 public enum DiscountStatus { All, Active, Scheduled, Ended }
 
-public sealed record DiscountRow(Guid Id, string Name, string Target, bool IsProduct, int Percent,
-    DateTime StartUtc, DateTime EndUtc, DiscountStatus Status, string? Description)
+public sealed class DiscountRow
 {
+    public Guid Id { get; init; }
+    public required string Name { get; init; }
+    public required string Target { get; init; }
+    public bool IsProduct { get; init; }
+    public int Percent { get; init; }
+    public DateTime StartUtc { get; init; }
+    public DateTime EndUtc { get; init; }
+    public DiscountStatus Status { get; init; }
+    public string? Description { get; init; }
+
     public string Period
     {
         get
@@ -25,7 +34,8 @@ public sealed record DiscountRow(Guid Id, string Name, string Target, bool IsPro
     }
 }
 
-public sealed record DiscountList(DiscountStatus Filter, IReadOnlyList<DiscountRow> Rows);
+public sealed record DiscountList(DiscountStatus Filter, IReadOnlyList<DiscountRow> Rows,
+    IReadOnlyDictionary<DiscountStatus, int> Counts);
 
 public sealed record DiscountTarget(Guid Id, string Name, decimal? Price = null, int? ProductCount = null);
 

@@ -65,6 +65,45 @@ public class SellerDiscountTests
         });
     }
 
+    // Вкладка фильтрует строки, но не счётчики. В момент начала скидка уже активна,
+    // в момент окончания — нет. Скидки без владельца не входят даже в All.
+    [LocalDbFact]
+    public Task DiscountTabs_CountAllSellerStatusesAtTheSameTime()
+    {
+        return TestCatalog.RunAsync(async (db, seller, products) =>
+        {
+            var now = new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero);
+            foreach (int day in new[] { -1, 0, 1, 2 })
+            {
+                db.Discounts.Add(new Discount
+                {
+                    Name = "Tablet sale", SellerId = seller.Id, ProductId = products[0].Id,
+                    DiscountPercent = 10, StartDate = now.UtcDateTime.AddDays(day),
+                    EndDate = now.UtcDateTime.AddDays(day + 1)
+                });
+            }
+            db.Discounts.Add(new Discount
+            {
+                Name = "Legacy sale", ProductTitle = products[0].Title, DiscountPercent = 20,
+                StartDate = now.UtcDateTime, EndDate = now.UtcDateTime.AddDays(1)
+            });
+            await db.SaveChangesAsync();
+
+            var service = new SellerDiscountService(db, new DiscountTestClock(now));
+            foreach (var filter in Enum.GetValues<DiscountStatus>())
+            {
+                var list = await service.ListAsync(seller.Id, filter, default);
+                Assert.Equal(4, list.Counts[DiscountStatus.All]);
+                Assert.Equal(1, list.Counts[DiscountStatus.Active]);
+                Assert.Equal(2, list.Counts[DiscountStatus.Scheduled]);
+                Assert.Equal(1, list.Counts[DiscountStatus.Ended]);
+                Assert.Equal(list.Counts[filter], list.Rows.Count);
+                if (filter != DiscountStatus.All)
+                    Assert.All(list.Rows, row => Assert.Equal(filter, row.Status));
+            }
+        });
+    }
+
     private sealed class DiscountTestClock(DateTimeOffset utcNow) : TimeProvider
     {
         public DateTimeOffset UtcNow { get; set; } = utcNow;
