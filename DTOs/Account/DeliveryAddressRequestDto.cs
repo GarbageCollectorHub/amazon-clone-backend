@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using AMZN.Shared.Limits;
 using AMZN.Shared.Validation;
+using AMZN.Shared.Validation.Attributes;
 
 namespace AMZN.DTOs.Account;
 
@@ -18,13 +19,13 @@ public class DeliveryAddressRequestDto
     [Display(Name = "First Name")]
     [Required]
     [StringLength(UserLimits.PersonNameMaxLength, MinimumLength = UserLimits.PersonNameMinLength, ErrorMessage = ValidationMessages.LengthRange)]
-    [RegularExpression(UserLimits.PersonNamePattern, ErrorMessage = ValidationMessages.PersonNameFormat)]
+    [PersonName]
     public string FirstName { get; set; } = "";
     
     [Display(Name = "Last Name")]
     [Required]
     [StringLength(UserLimits.PersonNameMaxLength, MinimumLength = UserLimits.PersonNameMinLength, ErrorMessage = ValidationMessages.LengthRange)]
-    [RegularExpression(UserLimits.PersonNamePattern, ErrorMessage = ValidationMessages.PersonNameFormat)]
+    [PersonName]
     public string LastName { get; set; } = "";
     
     [Display(Name = "Street Address")]
@@ -54,6 +55,7 @@ public class DeliveryAddressRequestDto
     
     [Display(Name = "Phone number")]
     [Required]
+    [StringLength(UserLimits.PhoneMaxLength, ErrorMessage = ValidationMessages.MaxLength)]
     [RegularExpression(UserLimits.PhoneNumberPattern, ErrorMessage = ValidationMessages.InvalidFormat)]
     public string PhoneNumber { get; set; } = "";
     

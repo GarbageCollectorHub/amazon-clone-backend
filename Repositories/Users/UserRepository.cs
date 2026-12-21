@@ -31,9 +31,9 @@ namespace AMZN.Repositories.Users
             await _db.SaveChangesAsync();
         }
 
-        public async Task<User?> GetUserByIdAsync(Guid id)
+        public async Task<User?> GetUserByIdAsync(Guid id, CancellationToken ct = default)
         {
-            return await _db.Users.FirstOrDefaultAsync(x => x.Id == id);
+            return await _db.Users.FirstOrDefaultAsync(x => x.Id == id, ct);
         }
 
         public Task<User?> GetByIdForUpdateAsync(Guid id)
@@ -43,10 +43,9 @@ namespace AMZN.Repositories.Users
                 .FirstOrDefaultAsync();
         }
 
-        public async Task UpdateUserAsync(User user)
+        public async Task SaveChangesAsync(CancellationToken ct)
         {
-            _db.Users.Update(user);
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync(ct);
         }
 
         public async Task DeleteUserAsync(User user)

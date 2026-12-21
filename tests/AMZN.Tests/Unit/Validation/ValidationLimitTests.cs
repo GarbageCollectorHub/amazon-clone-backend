@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using AMZN.Data;
 using AMZN.Data.Entities;
+using AMZN.DTOs.Account;
 using AMZN.DTOs.Auth;
 using AMZN.DTOs.Products;
 using AMZN.DTOs.Products.Questions;
@@ -40,16 +41,22 @@ public class ValidationLimitTests
         Assert.Equal(expectedLength, entityProperty.GetMaxLength());
     }
 
-    // Вход, регистрация и создание пользователя в админке имеют разные лимиты.
-    // Проверяем, что перенос в общие константы не изменил существующие контракты.
+    // Аккаунт, созданный через MVC или API, должен подходить для входа и редактирования.
+    // При входе не требуем новый минимум длины пароля у существующих пользователей.
     [Theory]
-    [InlineData(typeof(LoginRequestDto), "Email", 0, 100)]
+    [InlineData(typeof(LoginRequestDto), "Email", 0, 128)]
     [InlineData(typeof(RegisterRequestDto), "Email", 0, 128)]
-    [InlineData(typeof(ProfileUpdateRequestDto), "Email", 0, 128)]
+    [InlineData(typeof(UserSignUpFormModel), "Email", 0, 128)]
     [InlineData(typeof(LoginRequestDto), "Password", 0, 72)]
-    [InlineData(typeof(RegisterRequestDto), "Password", 6, 72)]
-    [InlineData(typeof(UserSignUpFormModel), "Password", 8, 20)]
-    public void UserFields_KeepTheirExistingLimits(Type inputType, string field, int min, int max)
+    [InlineData(typeof(RegisterRequestDto), "Password", 8, 72)]
+    [InlineData(typeof(UserSignUpFormModel), "Password", 8, 72)]
+    [InlineData(typeof(RegisterRequestDto), "FirstName", 2, 64)]
+    [InlineData(typeof(UserSignUpFormModel), "FirstName", 2, 64)]
+    [InlineData(typeof(UpdateProfileRequestDto), "FirstName", 2, 64)]
+    [InlineData(typeof(RegisterRequestDto), "LastName", 2, 64)]
+    [InlineData(typeof(UserSignUpFormModel), "LastName", 2, 64)]
+    [InlineData(typeof(UpdateProfileRequestDto), "LastName", 2, 64)]
+    public void UserFields_UseSharedLimits(Type inputType, string field, int min, int max)
     {
         var length = inputType.GetProperty(field)!.GetCustomAttribute<StringLengthAttribute>()!;
 

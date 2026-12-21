@@ -11,7 +11,7 @@ namespace AMZN.DTOs.Auth
         [Display(Name = "Email")]
         [Required(ErrorMessage = ValidationMessages.Required)]
         [EmailAddress(ErrorMessage = ValidationMessages.InvalidFormat)]
-        [StringLength(UserLimits.LoginEmailMaxLength, ErrorMessage = ValidationMessages.MaxLength)]
+        [StringLength(UserLimits.EmailMaxLength, ErrorMessage = ValidationMessages.MaxLength)]
         public string Email { get; set; } = "";
 
 

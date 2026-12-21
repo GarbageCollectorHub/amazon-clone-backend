@@ -1,14 +1,8 @@
-﻿using System.Xml;
-using AMZN.Data.Entities;
+﻿using AMZN.Data.Entities;
 using AMZN.DTOs.Account;
-using AMZN.DTOs.Auth;
 using AMZN.Repositories.Users;
-using AMZN.Security.Passwords;
-using AMZN.Services.Auth;
 using AMZN.ErrorHandling;
-using AMZN.Shared.Limits;
 using AMZN.Shared.Transactions;
-using Microsoft.EntityFrameworkCore.Scaffolding.Metadata;
 
 namespace AMZN.Services.Account;
 
@@ -28,43 +22,31 @@ public class AccountService
         _transactionManager = transactionManager;
     }
 
-
-    public async Task<ProfileUpdateResponseDto> UpdateProfileAsync(ProfileUpdateRequestDto dto, Guid userId)
+    public async Task<ProfileResponseDto?> GetProfileAsync(Guid userId, CancellationToken ct)
     {
-        var user = await _userRepository.GetUserByIdAsync(userId);
-        if (user == null)
-        {
-            throw new ApiException(ErrorCodes.UserNotFound, "User not found", StatusCodes.Status404NotFound);
-        }
+        var user = await _userRepository.GetUserByIdAsync(userId, ct);
+        return user is null ? null : MapToProfileDto(user);
+    }
 
-        string email = dto.Email.Trim().ToLowerInvariant();
-        if (email != user.Email)
-        {
-            if (await _userRepository.IsEmailTakenAsync(email))
-            {
-                throw new ApiException(ErrorCodes.AuthEmailTaken, "Email already taken",
-                    StatusCodes.Status409Conflict);
-            }
+    public async Task<ProfileResponseDto?> UpdateProfileAsync(
+        Guid userId, UpdateProfileRequestDto request, CancellationToken ct)
+    {
+        var user = await _userRepository.GetUserByIdAsync(userId, ct);
+        if (user is null)
+            return null;
 
-            user.Email = email;
-        }
+        user.FirstName = request.FirstName.Trim();
+        user.LastName = request.LastName.Trim();
+        user.PhoneNumber = string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim();
+        user.BirthDate = request.BirthDate;
 
-        if (!string.IsNullOrEmpty(dto.FirstName)) user.FirstName = dto.FirstName.Trim();
-        if (!string.IsNullOrEmpty(dto.LastName)) user.LastName = dto.LastName.Trim();
-        if (!string.IsNullOrEmpty(dto.PhoneNumber)) user.PhoneNumber = dto.PhoneNumber;
-        if (dto.BirthDate != null)
-        {
-            if (CheckUserAge(dto.BirthDate) < UserLimits.ProfileMinAgeYears)
-            {
-                throw new ApiException(ErrorCodes.ValidationError, $"User must be at least {UserLimits.ProfileMinAgeYears} years old",
-                    StatusCodes.Status400BadRequest);
-            }
+        await _userRepository.SaveChangesAsync(ct);
+        return MapToProfileDto(user);
+    }
 
-            user.BirthDate = dto.BirthDate;
-        }
-
-        await _userRepository.UpdateUserAsync(user);
-        return new ProfileUpdateResponseDto()
+    private static ProfileResponseDto MapToProfileDto(User user)
+    {
+        return new ProfileResponseDto
         {
             Id = user.Id,
             FirstName = user.FirstName,
@@ -73,25 +55,9 @@ public class AccountService
             Role = user.Role.ToString(),
             PhoneNumber = user.PhoneNumber,
             BirthDate = user.BirthDate,
+            // SQL Server datetime2 не сохраняет Kind, а дата регистрации записана в UTC.
+            CreatedAt = DateTime.SpecifyKind(user.CreatedAt, DateTimeKind.Utc)
         };
-    }
-
-
-    public int CheckUserAge(DateOnly? birthDate)
-    {
-        if (birthDate != null)
-        {
-            int age = DateTime.Now.Year - birthDate.Value.Year;
-            if (DateTime.Now.Month < birthDate.Value.Month ||
-                (DateTime.Now.Month == birthDate.Value.Month && DateTime.Now.Day < birthDate.Value.Day))
-            {
-                age--;
-            }
-
-            return age;
-        }
-
-        return 0;
     }
 
     public async Task DeleteUserAsync(Guid userId)

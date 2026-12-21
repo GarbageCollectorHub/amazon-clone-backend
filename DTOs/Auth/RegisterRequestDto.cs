@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using AMZN.Shared.Limits;
 using AMZN.Shared.Validation;
+using AMZN.Shared.Validation.Attributes;
 
 namespace AMZN.DTOs.Auth
 {
@@ -11,14 +12,14 @@ namespace AMZN.DTOs.Auth
         [Display(Name = "First name")]
         [Required(ErrorMessage = ValidationMessages.Required)]
         [StringLength(UserLimits.PersonNameMaxLength, MinimumLength = UserLimits.PersonNameMinLength, ErrorMessage = ValidationMessages.LengthRange)]
-        [RegularExpression(UserLimits.PersonNamePattern, ErrorMessage = ValidationMessages.PersonNameFormat)]
+        [PersonName]
         public string FirstName { get; set; } = "";
 
 
         [Display(Name = "Last name")]
         [Required(ErrorMessage = ValidationMessages.Required)]
         [StringLength(UserLimits.PersonNameMaxLength, MinimumLength = UserLimits.PersonNameMinLength, ErrorMessage = ValidationMessages.LengthRange)]
-        [RegularExpression(UserLimits.PersonNamePattern, ErrorMessage = ValidationMessages.PersonNameFormat)]
+        [PersonName]
         public string LastName { get; set; } = "";
 
 
@@ -32,7 +33,7 @@ namespace AMZN.DTOs.Auth
         [Display(Name = "Password")]
         [Required(ErrorMessage = ValidationMessages.Required)]
         [StringLength(UserLimits.PasswordMaxLength, MinimumLength = UserLimits.PasswordMinLength, ErrorMessage = ValidationMessages.LengthRange)]
-        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$", ErrorMessage = "{0} must include uppercase, lowercase, and a number")]
+        [RegularExpression(UserLimits.PasswordPattern, ErrorMessage = ValidationMessages.PasswordFormat)]
         [DataType(DataType.Password)]
         public string Password { get; set; } = "";
 

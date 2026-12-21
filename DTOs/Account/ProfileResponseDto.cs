@@ -1,6 +1,6 @@
-﻿namespace AMZN.DTOs.Auth;
+﻿namespace AMZN.DTOs.Account;
 
-public class ProfileUpdateResponseDto
+public class ProfileResponseDto
 {
     public Guid Id { get; set; }
     public string FirstName { get; set; } = "";
@@ -9,5 +9,5 @@ public class ProfileUpdateResponseDto
     public string Role { get; set; } = "";
     public string? PhoneNumber { get; set; }
     public DateOnly? BirthDate { get; set; }
-
+    public DateTime CreatedAt { get; set; }
 }

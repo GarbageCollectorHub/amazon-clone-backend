@@ -1,55 +1,61 @@
-﻿using AMZN.DTOs.Auth;
-using AMZN.Services.Auth;
-using AMZN.ErrorHandling;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using System.Security.Claims;
 using AMZN.DTOs.Account;
+using AMZN.ErrorHandling;
 using AMZN.Extensions;
 using AMZN.Services.Account;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace AMZN.Controllers.Api;
 
-[Route("api/user")]
+[Route("api/account")]
+[Authorize]
+[EnableRateLimiting(RateLimitingExtensions.AccountApiPolicy)]
 [ApiController]
-public class UserAccountController : ControllerBase
+public class AccountController : ControllerBase
 {
     private readonly AccountService _accountService;
 
-    public UserAccountController(
+    public AccountController(
         AccountService accountService)
     {
         _accountService = accountService;
     }
-    // POST api/user/update
-    [HttpPost("update")]
-    [Authorize]
-    [EnableRateLimiting(RateLimitingExtensions.AccountApiPolicy)]
-    public async Task<ActionResult<ProfileUpdateResponseDto>> Update([FromBody] ProfileUpdateRequestDto request)
+
+    [HttpGet("profile")]
+    public async Task<ActionResult<ProfileResponseDto>> GetProfile(CancellationToken ct)
     {
-        var userId = User.GetRequiredUserId();
-        ProfileUpdateResponseDto response = await _accountService.UpdateProfileAsync(request, userId);
-        return StatusCode(StatusCodes.Status200OK, response);
+        Guid userId = User.GetRequiredUserId();
+        return ProfileResult(await _accountService.GetProfileAsync(userId, ct));
     }
-    
+
+    [HttpPut("profile")]
+    public async Task<ActionResult<ProfileResponseDto>> UpdateProfile(
+        [FromBody] UpdateProfileRequestDto request, CancellationToken ct)
+    {
+        Guid userId = User.GetRequiredUserId();
+        return ProfileResult(await _accountService.UpdateProfileAsync(userId, request, ct));
+    }
+
+    private ActionResult<ProfileResponseDto> ProfileResult(ProfileResponseDto? profile)
+    {
+        if (profile is null)
+            throw new ApiException(ErrorCodes.UserNotFound, "User not found", StatusCodes.Status404NotFound);
+
+        return Ok(profile);
+    }
+
     // POST api/user/delete
-    
-    [HttpPost("delete")]
-    [Authorize]
-    [EnableRateLimiting(RateLimitingExtensions.AccountApiPolicy)]
+    [HttpPost("~/api/user/delete")]
     public async Task<ActionResult> DeleteUser()
     {
         var userId = User.GetRequiredUserId();
         await _accountService.DeleteUserAsync(userId);
         return StatusCode(StatusCodes.Status200OK);
     }
-    
+
     // POST api/user/addPaymentMethod
-    [HttpPost("addPaymentMethod")]
-    [Authorize]
-    [EnableRateLimiting(RateLimitingExtensions.AccountApiPolicy)]
+    [HttpPost("~/api/user/addPaymentMethod")]
     public async Task<ActionResult<PaymentMethodResponseDto>> AddPaymentMethod(
         [FromBody] PaymentMethodRequestDto request)
     {
@@ -57,22 +63,18 @@ public class UserAccountController : ControllerBase
         PaymentMethodResponseDto response = await _accountService.AddPaymentMethod(request, userId);
         return StatusCode(StatusCodes.Status200OK, response);
     }
-    
+
     // GET api/user/getPaymentMethods
-    [HttpGet("getPaymentMethods")]
-    [Authorize]
-    [EnableRateLimiting(RateLimitingExtensions.AccountApiPolicy)]
+    [HttpGet("~/api/user/getPaymentMethods")]
     public async Task<ActionResult<List<PaymentMethodResponseDto>>> GetPaymentMethods()
     {
         var userId = User.GetRequiredUserId();
         List<PaymentMethodResponseDto> response = await _accountService.GetUserPaymentMethods(userId);
         return StatusCode(StatusCodes.Status200OK, response);
     }
-    
+
     // POST api/user/addDeliveryAddress
-    [HttpPost("addDeliveryAddress")]
-    [Authorize]
-    [EnableRateLimiting(RateLimitingExtensions.AccountApiPolicy)]
+    [HttpPost("~/api/user/addDeliveryAddress")]
     public async Task<ActionResult<DeliveryAddressResponseDto>> AddDeliveryAddress(
         [FromBody] DeliveryAddressRequestDto request)
     {
@@ -80,11 +82,9 @@ public class UserAccountController : ControllerBase
         DeliveryAddressResponseDto response = await _accountService.AddDeliveryAddress(request, userId);
         return StatusCode(StatusCodes.Status200OK, response);
     }
-    
+
     // GET api/user/getDeliveryAddresses
-    [HttpGet("getDeliveryAddresses")]
-    [Authorize]
-    [EnableRateLimiting(RateLimitingExtensions.AccountApiPolicy)]
+    [HttpGet("~/api/user/getDeliveryAddresses")]
     public async Task<ActionResult<List<DeliveryAddressResponseDto>>> GetDeliveryAddresses()
     {
         var userId = User.GetRequiredUserId();
