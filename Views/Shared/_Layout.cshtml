@@ -89,8 +89,16 @@
                 <span class="brand-caption">ADMIN PANEL</span>
             </a>
             <nav class="page-breadcrumb" aria-label="Breadcrumb">
-                <a href="@(parentUrl ?? Url.Action("Index", "Home"))">@(parentTitle ?? "Catalog")</a>
-                <span aria-hidden="true">/</span>
+                @if (controller != "Home" || action != "Index")
+                {
+                    <a asp-controller="Home" asp-action="Index">Dashboard</a>
+                    <span aria-hidden="true">/</span>
+                }
+                @if (parentUrl != null && parentTitle != null)
+                {
+                    <a href="@parentUrl">@parentTitle</a>
+                    <span aria-hidden="true">/</span>
+                }
                 <span aria-current="page">@ViewData["Title"]</span>
             </nav>
         </div>

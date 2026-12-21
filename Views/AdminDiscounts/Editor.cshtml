@@ -4,6 +4,8 @@
 @model DiscountEditor
 @{
     ViewData["Title"] = Model.Id.HasValue ? "Edit discount" : "Create discount";
+    ViewData["ParentTitle"] = "Discounts";
+    ViewData["ParentUrl"] = Url.Action("Index");
 }
 
 @section Styles {
