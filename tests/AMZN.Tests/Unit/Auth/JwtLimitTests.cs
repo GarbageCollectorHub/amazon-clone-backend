@@ -1,5 +1,7 @@
 using AMZN.Data.Entities;
 using AMZN.Security.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using Microsoft.Extensions.Configuration;
 using Xunit;
 
@@ -30,6 +32,43 @@ public class JwtLimitTests
 
         Assert.NotEmpty(token);
         Assert.Equal(30 * 60, expiresInSeconds);
+    }
+
+    // Имя и фамилия нужны только для отображения: пустое поле не должно мешать входу.
+    [Theory]
+    [InlineData("Олена", "Коваль")]
+    [InlineData("Jane", " ")]
+    [InlineData(null, null)]
+    public void GenerateAccessToken_OnlyIncludesNonEmptyNames(string? firstName, string? lastName)
+    {
+        var user = CreateUser();
+        user.FirstName = firstName!;
+        user.LastName = lastName!;
+
+        var (token, _) = CreateService(32).GenerateAccessToken(user);
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+
+        Assert.Equal(firstName, jwt.Claims.FirstOrDefault(c => c.Type == ClaimTypes.GivenName)?.Value);
+        Assert.Equal(string.IsNullOrWhiteSpace(lastName) ? null : lastName,
+            jwt.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Surname)?.Value);
+    }
+
+    // Запрос мог пройти аутентификацию до истечения срока. Сохранение не должно оживить сессию.
+    [Fact]
+    public void UpdateNameClaims_ExpiredTokenIsNotReissued()
+    {
+        var user = CreateUser();
+        var identity = new ClaimsIdentity(new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Email, user.Email),
+            new Claim(ClaimTypes.Role, user.Role.ToString()),
+            new Claim(JwtRegisteredClaimNames.Exp, DateTimeOffset.UtcNow.AddSeconds(-5).ToUnixTimeSeconds().ToString())
+        }, "Test");
+
+        var token = CreateService(32).UpdateNameClaims(new ClaimsPrincipal(identity), "Jane", "Smith");
+
+        Assert.Null(token);
     }
 
     private static JwtService CreateService(int keyBytes)

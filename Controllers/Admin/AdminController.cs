@@ -64,7 +64,7 @@ public class AdminController : Controller
         try
         {
             AuthResponseDto response = await _authService.LoginAsync(request);
-            SetAuthCookies(response);
+            Response.SetAuthCookies(response);
 
             TempData["Success"] = "Signed in successfully!";
             return Ok();
@@ -94,7 +94,7 @@ public class AdminController : Controller
         try
         {
             AuthResponseDto response = await _authService.LoginAsync(new LoginRequestDto { Email = email, Password = password });
-            SetAuthCookies(response);
+            Response.SetAuthCookies(response);
             return RedirectToAction("Index", "AdminProducts");
         }
         catch (ApiException exception) when (exception.Code is ErrorCodes.AuthInvalidCredentials or ErrorCodes.DatabaseUnavailable)
@@ -120,7 +120,7 @@ public class AdminController : Controller
             _logger.LogWarning(exception, "Failed to revoke refresh token during MVC logout");
         }
 
-        DeleteAuthCookies();
+        Response.DeleteAuthCookies();
         TempData["Success"] = "Signed out successfully!";
         return RedirectToAction("Index", "Home");
     }
@@ -129,44 +129,5 @@ public class AdminController : Controller
     {
         foreach (var error in errors)
             ModelState.AddModelError($"Form.{error.Key}", error.Value);
-    }
-
-    private void SetAuthCookies(AuthResponseDto response)
-    {
-        Response.Cookies.Append(
-            JwtConfiguration.AccessTokenCookieName,
-            response.AccessToken,
-            CreateCookieOptions(TimeSpan.FromSeconds(response.ExpiresInSeconds)));
-
-        Response.Cookies.Append(
-            JwtConfiguration.RefreshTokenCookieName,
-            response.RefreshToken,
-            CreateCookieOptions(TimeSpan.FromSeconds(response.RefreshExpiresInSeconds)));
-    }
-
-    private CookieOptions CreateCookieOptions(TimeSpan maxAge)
-    {
-        return new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = Request.IsHttps,
-            SameSite = SameSiteMode.Lax,
-            IsEssential = true,
-            Path = "/",
-            MaxAge = maxAge
-        };
-    }
-
-    private void DeleteAuthCookies()
-    {
-        var options = new CookieOptions
-        {
-            Secure = Request.IsHttps,
-            SameSite = SameSiteMode.Lax,
-            Path = "/"
-        };
-
-        Response.Cookies.Delete(JwtConfiguration.AccessTokenCookieName, options);
-        Response.Cookies.Delete(JwtConfiguration.RefreshTokenCookieName, options);
     }
 }

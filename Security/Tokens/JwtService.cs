@@ -12,35 +12,60 @@ namespace AMZN.Security.Tokens
     {
         private readonly IConfiguration _config;
 
-
         public JwtService(IConfiguration config)
         {
             _config = config;
         }
 
-
-
         public (string token, int expiresInSeconds) GenerateAccessToken(User user)
         {
-            var keyBytes = JwtConfiguration.ReadSigningKey(_config);
-            var creds = new SigningCredentials(new SymmetricSecurityKey(keyBytes), SecurityAlgorithms.HmacSha256);      // подпись JWT: HMAC-SHA256 + секретний ключ (keyBytes)
-
             var now = DateTime.UtcNow;
             var minutes = int.TryParse(_config[JwtConfiguration.ExpiresMinutesKey], out var m) ? m : JwtLimits.AccessTokenDefaultMinutes;
-            var expires = now.AddMinutes(minutes);
+            return CreateAccessToken(user.Id, user.Email, user.Role.ToString(), user.FirstName, user.LastName, now, now.AddMinutes(minutes));
+        }
 
+        public (string token, int expiresInSeconds)? UpdateNameClaims(ClaimsPrincipal principal, string firstName, string lastName)
+        {
+            if (principal.FindFirstValue(ClaimTypes.GivenName) == firstName &&
+                principal.FindFirstValue(ClaimTypes.Surname) == lastName)
+                return null;
 
-            // claims юзера:  UserId/Email/Role
-            var claims = new[]
+            // Правка профиля не заменяет refresh. Сохраняем права и срок из проверенного JWT,
+            // даже если в БД с момента входа уже поменялась роль пользователя.
+            if (principal.Identity?.IsAuthenticated != true ||
+                !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ||
+                principal.FindFirstValue(ClaimTypes.Email) is not string email ||
+                principal.FindFirstValue(ClaimTypes.Role) is not string role ||
+                !long.TryParse(principal.FindFirstValue(JwtRegisteredClaimNames.Exp), out var exp))
+                return null;
+
+            var now = DateTime.UtcNow;
+            var expires = DateTimeOffset.FromUnixTimeSeconds(exp).UtcDateTime;
+            // Токен мог истечь во время сохранения или попасть в допуск ClockSkew.
+            if ((expires - now).TotalSeconds < 1)
+                return null;
+
+            return CreateAccessToken(id, email, role, firstName, lastName, now, expires);
+        }
+
+        private (string token, int expiresInSeconds) CreateAccessToken(Guid id, string email, string role,
+            string? firstName, string? lastName, DateTime now, DateTime expires)
+        {
+            var keyBytes = JwtConfiguration.ReadSigningKey(_config);
+            var creds = new SigningCredentials(new SymmetricSecurityKey(keyBytes), SecurityAlgorithms.HmacSha256);
+            var claims = new List<Claim>
             {
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),        // subject
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),          // .NET claim
-                new Claim(ClaimTypes.Role, user.Role.ToString()),                  // Role
-                new Claim(ClaimTypes.Email, user.Email),                           // Email
-
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())  // jti   - id токена
+                new Claim(JwtRegisteredClaimNames.Sub, id.ToString()),
+                new Claim(ClaimTypes.NameIdentifier, id.ToString()),
+                new Claim(ClaimTypes.Role, role),
+                new Claim(ClaimTypes.Email, email),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 
+            if (!string.IsNullOrWhiteSpace(firstName))
+                claims.Add(new Claim(ClaimTypes.GivenName, firstName));
+            if (!string.IsNullOrWhiteSpace(lastName))
+                claims.Add(new Claim(ClaimTypes.Surname, lastName));
 
             var token = new JwtSecurityToken(
                 issuer: _config[JwtConfiguration.IssuerKey],      // iss
@@ -51,14 +76,9 @@ namespace AMZN.Security.Tokens
                 signingCredentials: creds           // подпись токена (HS256 + secret key)
             );
 
-
             var jwt = new JwtSecurityTokenHandler().WriteToken(token);
-            var expiresInSeconds = (int)TimeSpan.FromMinutes(minutes).TotalSeconds;
-
-            return (jwt, expiresInSeconds);
+            return (jwt, (int)(expires - now).TotalSeconds);
         }
-
-
 
         public string GenerateRefreshToken()
         {
@@ -66,13 +86,11 @@ namespace AMZN.Security.Tokens
             return GenerateBase64UrlToken(JwtLimits.RefreshTokenEntropyBytes);
         }
 
-
         public string HashRefreshToken(string refreshToken)
         {
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken)); 
             return Convert.ToHexString(bytes);
         }
-
 
         private static string GenerateBase64UrlToken(int bytesLength)
         {
@@ -84,9 +102,6 @@ namespace AMZN.Security.Tokens
                 .Replace('/', '_')
                 .TrimEnd('=');
         }
-
-
-
 
     }
 

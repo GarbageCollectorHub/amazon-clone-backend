@@ -1,7 +1,6 @@
 ﻿using AMZN.DTOs.Auth;
 using AMZN.Services.Auth;
 using AMZN.Extensions;
-using AMZN.ErrorHandling;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -57,27 +56,19 @@ namespace AMZN.Controllers.Api
         }
 
 
-        // GET api/auth/me
+        // Шапке сайта достаточно данных из JWT. Актуальный профиль из БД отдаёт GET /api/account/profile.
         [HttpGet("me")]
         [Authorize]
         [EnableRateLimiting(RateLimitingExtensions.AccountApiPolicy)]
         public ActionResult<MeResponseDto> Me()
         {
-            string? userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            string? emailValue  = User.FindFirstValue(ClaimTypes.Email);
-            string? roleValue   = User.FindFirstValue(ClaimTypes.Role);
-
-            if (!Guid.TryParse(userIdValue, out Guid userId))
-                throw new ApiException(ErrorCodes.AuthClaimsInvalid, "Invalid auth claims", StatusCodes.Status401Unauthorized);
-
-            if (string.IsNullOrWhiteSpace(emailValue) || string.IsNullOrWhiteSpace(roleValue))
-                throw new ApiException(ErrorCodes.AuthClaimsInvalid, "Invalid auth claims", StatusCodes.Status401Unauthorized);
-
             return Ok(new MeResponseDto
             {
-                Id = userId,
-                Email = emailValue,
-                Role = roleValue
+                Id = User.GetRequiredUserId(),
+                FirstName = User.FindFirstValue(ClaimTypes.GivenName),
+                LastName = User.FindFirstValue(ClaimTypes.Surname),
+                Email = User.GetRequiredClaim(ClaimTypes.Email),
+                Role = User.GetRequiredClaim(ClaimTypes.Role)
             });
         }
 
