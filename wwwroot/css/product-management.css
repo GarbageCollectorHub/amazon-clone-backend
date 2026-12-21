@@ -6,6 +6,7 @@
     margin-bottom: 28px;
 }
 .products-filters {
+    margin-bottom: 16px;
     flex-wrap: wrap;
     gap: 12px;
     justify-content: flex-start;
@@ -78,40 +79,6 @@
 }
 .products-filter .form-select {
     height: 44px;
-}
-.products-stock-filter {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    min-width: 0;
-    padding: 2px;
-    border: 1px solid var(--ui-border);
-    border-radius: 7px;
-    background: var(--ui-surface);
-}
-.products-stock-filter label {
-    display: inline-flex;
-    align-items: center;
-    min-height: 38px;
-    padding: 0 10px;
-    border-radius: 5px;
-    color: var(--ui-muted);
-    font-size: 14px;
-    white-space: nowrap;
-    cursor: pointer;
-}
-.products-stock-filter label:hover {
-    background: var(--ui-soft);
-    color: var(--ui-text);
-}
-.products-stock-filter input:checked + label {
-    background: var(--ui-selected);
-    color: var(--ui-selected-text);
-    font-weight: 600;
-}
-.products-stock-filter input:focus-visible + label {
-    outline: 2px solid var(--ui-focus);
-    outline-offset: -2px;
 }
 .products-pagination {
     margin: 14px 0 0;
@@ -220,7 +187,7 @@
     display: none;
     color: var(--ui-muted);
     font-size: 13px;
-    margin: 0 0 12px;
+    margin: 10px 14px;
 }
 .product-editor-page .management-page__header {
     margin-bottom: 14px;

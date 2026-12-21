@@ -1,5 +1,4 @@
 ﻿using AMZN.Data.Entities;
-using AMZN.DTOs.Common;
 using AMZN.DTOs.Products;
 using AMZN.DTOs.Products.Reviews;
 using AMZN.Repositories.Products.Queries;
@@ -26,7 +25,7 @@ namespace AMZN.Repositories.Products
         Task<bool> TitleExistsAsync(string title);
 
         // MyProduct View
-        Task<PagedResult<SellerProductRow>> GetSellerProductsAsync(Guid sellerId, SellerProductsQuery filters, CancellationToken ct);
+        Task<SellerProductsPage> GetSellerProductsAsync(Guid sellerId, SellerProductsQuery filters, CancellationToken ct);
         Task<List<SellerProductFilterOption>> GetSellerCategoriesAsync(Guid sellerId, CancellationToken ct);
         Task<List<SellerProductFilterOption>> GetSellerBrandsAsync(Guid sellerId, CancellationToken ct);
         void RemoveProductImages(IEnumerable<ProductImage> productImages);

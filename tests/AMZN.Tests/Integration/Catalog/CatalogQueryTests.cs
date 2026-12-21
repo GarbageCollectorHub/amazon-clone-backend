@@ -134,6 +134,9 @@ public class CatalogQueryTests
                 Stock = SellerStockFilter.Low, Sort = "title", Page = 2, PageSize = 1
             }, default);
             Assert.Equal(2, low.TotalItems);
+            Assert.Equal(4, low.Counts.All);
+            Assert.Equal(2, low.Counts.Low);
+            Assert.Equal(1, low.Counts.Out);
             Assert.Equal(2, low.Page);
             var lowProduct = Assert.Single(low.Items);
             Assert.Equal(products[1].Id, lowProduct.Id);

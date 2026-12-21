@@ -12,16 +12,7 @@
     <link rel="stylesheet" href="~/css/product-management.css" asp-append-version="true" />
 }
 <div class="management-page js-products-page">
-    <div class="management-page__header">
-        <div>
-            <h1 class="management-page__title">My products</h1>
-            <p class="management-page__subtitle">Manage listings, pricing and stock.</p>
-        </div>
-        <a asp-action="Create" class="action-button action-button--primary">
-            <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
-            Add product
-        </a>
-    </div>
+    <h1 class="visually-hidden">My products</h1>
     @if (!string.IsNullOrWhiteSpace(errorMessage))
     {
         <div class="alert-box alert-box--danger" role="alert">@errorMessage</div>
@@ -68,15 +59,7 @@
                     }
                 </select>
             </div>
-            <fieldset class="products-stock-filter">
-                <legend class="visually-hidden">Filter by stock</legend>
-                <input type="radio" name="stock" id="products-stock-all" value="@SellerStockFilter.All" checked="@(Model.Stock == SellerStockFilter.All)" class="visually-hidden" />
-                <label for="products-stock-all">All</label>
-                <input type="radio" name="stock" id="products-stock-low" value="@SellerStockFilter.Low" checked="@(Model.Stock == SellerStockFilter.Low)" class="visually-hidden" />
-                <label for="products-stock-low">Low stock</label>
-                <input type="radio" name="stock" id="products-stock-out" value="@SellerStockFilter.Out" checked="@(Model.Stock == SellerStockFilter.Out)" class="visually-hidden" />
-                <label for="products-stock-out">Out of stock</label>
-            </fieldset>
+            <input type="hidden" name="stock" value="@Model.Stock" />
             <div class="products-filter products-filter--sort">
                 <label for="product-sort" class="visually-hidden">Sort products</label>
                 <select id="product-sort" name="sort" class="form-select">
@@ -88,77 +71,97 @@
                 </select>
             </div>
         </form>
-        @if (Model.Products.Count == 0)
-        {
-            <div class="products-no-results">
-                <h2>No matching products</h2>
-                <p>Try a different search or change the filters.</p>
-                <a asp-action="Index" asp-route-sort="@Model.Sort" class="action-button action-button--secondary">Clear filters</a>
-            </div>
-        }
-        else
-        {
-        <p class="products-scroll-hint">Swipe the table to see all product details and actions.</p>
         <div class="table-card">
-            <div class="table-wrap" tabindex="0" role="region" aria-label="Product list, scroll horizontally on smaller screens">
-                <table class="management-table products-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Product</th>
-                            <th scope="col">Category</th>
-                            <th scope="col">Price</th>
-                            <th scope="col">Stock</th>
-                            <th scope="col">Created</th>
-                            <th scope="col">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var product in Model.Products)
-                        {
-                            bool isOutOfStock = product.StockQuantity == ProductLimits.StockMin;
-                            bool isLowStock = !isOutOfStock && product.StockQuantity <= ProductLimits.LowStockThreshold;
-                            string stockState = isOutOfStock ? "stock-state--empty" : isLowStock ? "stock-state--low" : "stock-state--available";
-                            <tr>
-                                <td>
-                                    <div class="product-cell">
-                                        <img src="@product.PrimaryImageUrl" alt="" class="products-thumbnail" loading="lazy" />
-                                        <span class="products-title-cell">@product.Title</span>
-                                    </div>
-                                </td>
-                                <td class="product-category">@product.CategoryName</td>
-                                <td class="product-price">@product.Price.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</td>
-                                <td>
-                                    <span class="stock-state @stockState">
-                                        <span class="stock-dot" aria-hidden="true"></span>
-                                        @(isOutOfStock ? "Out of stock" : $"{product.StockQuantity} {(product.StockQuantity == 1 ? "unit" : "units")}")
-                                    </span>
-                                </td>
-                                <td class="product-created">
-                                    <time datetime="@product.CreatedAt.ToString("yyyy-MM-dd")">@product.CreatedAt.ToString("MMM dd, yyyy", CultureInfo.InvariantCulture)</time>
-                                </td>
-                                <td>
-                                    <div class="inline-actions products-row-actions">
-                                        <a asp-action="Edit" asp-route-id="@product.Id"
-                                           class="action-button action-button--secondary action-button--small action-button--row"
-                                           aria-label="Edit @product.Title">Edit</a>
-                                        <a asp-action="Edit" asp-route-id="@product.Id" asp-fragment="Form_StockQuantity"
-                                           class="action-button action-button--secondary action-button--small action-button--row @(isLowStock || isOutOfStock ? "products-restock--needed" : "")"
-                                           aria-label="Restock @product.Title">Restock</a>
-                                        <button type="button" class="icon-button products-delete" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal" data-delete-url="@Url.Action("Delete", "AdminProducts", new { id = product.Id })" data-entity-name="@product.Title" data-entity-label="product" aria-label="Delete @product.Title" title="Delete product">
-                                            <svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+            <div class="list-toolbar">
+                <nav class="list-tabs" aria-label="Filter by stock">
+                    @foreach (var (stock, label, count) in new[]
+                    {
+                        (SellerStockFilter.All, "All", Model.Counts.All),
+                        (SellerStockFilter.Low, "Low stock", Model.Counts.Low),
+                        (SellerStockFilter.Out, "Out of stock", Model.Counts.Out)
+                    })
+                    {
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort"
+                           asp-route-categoryId="@Model.CategoryId" asp-route-brandId="@Model.BrandId" asp-route-stock="@stock"
+                           aria-current="@(stock == Model.Stock ? "page" : null)">@label <span>@count</span></a>
+                    }
+                </nav>
+                <a asp-action="Create" class="action-button action-button--primary">
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+                    Add product
+                </a>
             </div>
-        </div>
-        <div class="products-toolbar products-pagination">
-            <p class="products-count">@Model.TotalItems @(Model.TotalItems == 1 ? "product" : "products")</p>
-            @if (Model.TotalPages > 1)
+            @if (Model.Products.Count == 0)
             {
+                <div class="products-no-results">
+                    <h2>No matching products</h2>
+                    <p>Try a different search or change the filters.</p>
+                    <a asp-action="Index" asp-route-sort="@Model.Sort" class="action-button action-button--secondary">Clear filters</a>
+                </div>
+            }
+            else
+            {
+                <p class="products-scroll-hint">Swipe the table to see all product details and actions.</p>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Product list, scroll horizontally on smaller screens">
+                    <table class="management-table products-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Product</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">Price</th>
+                                <th scope="col">Stock</th>
+                                <th scope="col">Created</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.Products)
+                            {
+                                bool isOutOfStock = product.StockQuantity == ProductLimits.StockMin;
+                                bool isLowStock = !isOutOfStock && product.StockQuantity <= ProductLimits.LowStockThreshold;
+                                string stockState = isOutOfStock ? "stock-state--empty" : isLowStock ? "stock-state--low" : "stock-state--available";
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <img src="@product.PrimaryImageUrl" alt="" class="products-thumbnail" loading="lazy" />
+                                            <span class="products-title-cell">@product.Title</span>
+                                        </div>
+                                    </td>
+                                    <td class="product-category">@product.CategoryName</td>
+                                    <td class="product-price">@product.Price.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</td>
+                                    <td>
+                                        <span class="stock-state @stockState">
+                                            <span class="stock-dot" aria-hidden="true"></span>
+                                            @(isOutOfStock ? "Out of stock" : $"{product.StockQuantity} {(product.StockQuantity == 1 ? "unit" : "units")}")
+                                        </span>
+                                    </td>
+                                    <td class="product-created">
+                                        <time datetime="@product.CreatedAt.ToString("yyyy-MM-dd")">@product.CreatedAt.ToString("MMM dd, yyyy", CultureInfo.InvariantCulture)</time>
+                                    </td>
+                                    <td>
+                                        <div class="inline-actions products-row-actions">
+                                            <a asp-action="Edit" asp-route-id="@product.Id"
+                                               class="action-button action-button--secondary action-button--small action-button--row"
+                                               aria-label="Edit @product.Title">Edit</a>
+                                            <a asp-action="Edit" asp-route-id="@product.Id" asp-fragment="Form_StockQuantity"
+                                               class="action-button action-button--secondary action-button--small action-button--row @(isLowStock || isOutOfStock ? "products-restock--needed" : "")"
+                                               aria-label="Restock @product.Title">Restock</a>
+                                            <button type="button" class="icon-button products-delete" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal" data-delete-url="@Url.Action("Delete", "AdminProducts", new { id = product.Id })" data-entity-name="@product.Title" data-entity-label="product" aria-label="Delete @product.Title" title="Delete product">
+                                                <svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        @if (Model.TotalPages > 1)
+        {
+            <div class="products-toolbar products-pagination">
+                <p class="products-count">@Model.TotalItems products</p>
                 <nav class="inline-actions" aria-label="Product pages">
                     @if (Model.Page > 1)
                     {
@@ -174,8 +177,7 @@
                            asp-route-page="@(Model.Page + 1)" class="action-button action-button--secondary">Next</a>
                     }
                 </nav>
-            }
-        </div>
+            </div>
         }
     }
 </div>

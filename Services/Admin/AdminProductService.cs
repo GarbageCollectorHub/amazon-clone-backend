@@ -155,6 +155,7 @@ namespace AMZN.Services.Admin
                 BrandId = brandId,
                 Stock = stock,
                 Page = sellerProducts.Page,
+                Counts = sellerProducts.Counts,
                 TotalPages = sellerProducts.TotalPages,
                 TotalItems = sellerProducts.TotalItems,
                 Products = sellerProducts.Items.Select(product =>

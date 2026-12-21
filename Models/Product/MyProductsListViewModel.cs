@@ -11,6 +11,7 @@
         public Guid? CategoryId { get; set; }
         public Guid? BrandId { get; set; }
         public SellerStockFilter Stock { get; set; }
+        public StockCounts Counts { get; set; } = new(0, 0, 0);
         public List<SellerProductFilterOption> Categories { get; set; } = new();
         public List<SellerProductFilterOption> Brands { get; set; } = new();
         public int Page { get; set; }

@@ -1,6 +1,5 @@
 ﻿using AMZN.Data;
 using AMZN.Data.Entities;
-using AMZN.DTOs.Common;
 using AMZN.DTOs.Products;
 using AMZN.DTOs.Products.Reviews;
 using AMZN.Repositories.Products.Queries;
@@ -100,7 +99,7 @@ namespace AMZN.Repositories.Products
         }
 
         // MyProduct View
-        public async Task<PagedResult<SellerProductRow>> GetSellerProductsAsync(
+        public async Task<SellerProductsPage> GetSellerProductsAsync(
             Guid sellerId, SellerProductsQuery filters, CancellationToken ct)
         {
             var query = _db.Products.AsNoTracking().Where(p => p.SellerId == sellerId);
@@ -110,16 +109,33 @@ namespace AMZN.Repositories.Products
                 query = query.Where(p => p.CategoryId == categoryId);
             if (filters.BrandId is Guid brandId)
                 query = query.Where(p => p.BrandId == brandId);
-            if (filters.Stock == SellerStockFilter.Low)
-                query = query.Where(p => p.StockQuantity > ProductLimits.StockMin && p.StockQuantity <= ProductLimits.LowStockThreshold);
-            if (filters.Stock == SellerStockFilter.Out)
-                query = query.Where(p => p.StockQuantity == ProductLimits.StockMin);
+            // Считаем все вкладки до фильтра по остаткам и пагинации, но с учётом поиска, бренда и категории.
+            var stock = query.Select(p => new
+            {
+                Product = p,
+                Low = p.StockQuantity > ProductLimits.StockMin && p.StockQuantity <= ProductLimits.LowStockThreshold,
+                Out = p.StockQuantity == ProductLimits.StockMin
+            });
+            var counts = await stock.GroupBy(_ => 1)
+                .Select(g => new StockCounts(g.Count(), g.Count(p => p.Low), g.Count(p => p.Out)))
+                .SingleOrDefaultAsync(ct) ?? new StockCounts(0, 0, 0);
 
-            var result = new PagedResult<SellerProductRow>
+            var result = new SellerProductsPage
             {
                 PageSize = filters.PageSize,
-                TotalItems = await query.CountAsync(ct)
+                Counts = counts,
+                TotalItems = counts.All
             };
+            if (filters.Stock == SellerStockFilter.Low)
+            {
+                query = stock.Where(p => p.Low).Select(p => p.Product);
+                result.TotalItems = counts.Low;
+            }
+            else if (filters.Stock == SellerStockFilter.Out)
+            {
+                query = stock.Where(p => p.Out).Select(p => p.Product);
+                result.TotalItems = counts.Out;
+            }
             result.Page = Math.Clamp(filters.Page, 1, Math.Max(1, result.TotalPages));
             if (result.TotalItems == 0)
                 return result;
