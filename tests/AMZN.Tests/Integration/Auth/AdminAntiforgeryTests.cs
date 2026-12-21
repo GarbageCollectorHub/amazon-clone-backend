@@ -22,6 +22,7 @@ public class AdminAntiforgeryTests
     [InlineData("/Admin/Login")]
     [InlineData("/Admin/DemoLogin")]
     [InlineData("/Admin/Logout")]
+    [InlineData("/Admin/Profile/Edit")]
     [InlineData("/Admin/Register")]
     [InlineData("/Admin/Users/Create")]
     [InlineData("/Admin/Categories/Create")]
@@ -63,6 +64,7 @@ public class AdminAntiforgeryTests
     // Страница кабинета открывается без токена. POST к REST API не требует токен от MVC-формы.
     [Theory]
     [InlineData("GET", "/Admin/Products/Create")]
+    [InlineData("GET", "/Admin/Profile")]
     [InlineData("GET", "/Admin/Discounts")]
     [InlineData("GET", "/Admin/Users/Create")]
     [InlineData("POST", "/api/auth/login")]

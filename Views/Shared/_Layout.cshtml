@@ -1,11 +1,8 @@
-@using System.Security.Claims
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     bool isAuthorized = Context.User.Identity?.IsAuthenticated == true;
     bool isAdmin = User.IsInRole("Admin");
     Layout = "_BaseLayout";
-    string? userName = User.FindFirstValue(ClaimTypes.Email);
-    string firstLetter = string.IsNullOrWhiteSpace(userName) ? "U" : userName[..1].ToUpperInvariant();
     string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     string Active(string target, string? targetAction = null) => controller == target && (targetAction == null || action == targetAction) ? " is-active" : "";
@@ -20,102 +17,107 @@
 {
     @await RenderSectionAsync("Scripts", required: false)
 }
-<aside class="admin-sidebar offcanvas-lg offcanvas-start" id="adminSidebar" tabindex="-1" aria-label="Management navigation">
-    <div class="sidebar-inner">
-        <div class="sidebar-brand">
-            <a class="brand brand--admin" asp-controller="Home" asp-action="Index" aria-label="AMZN admin home">
-                <span class="brand-wordmark">AMZN<span class="brand-mark" aria-hidden="true"></span></span>
-                <span class="brand-caption">ADMIN PANEL</span>
-            </a>
-            <button class="sidebar-close" type="button" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="Close navigation">
-                <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
-            </button>
-        </div>
-        <nav class="sidebar-nav" aria-label="Catalog management">
-            <a class="sidebar-link@(Active("Home", "Index"))" asp-controller="Home" asp-action="Index" aria-current="@(Active("Home", "Index") != "" ? "page" : null)">
-                <svg class="icon" aria-hidden="true"><use href="#i-home" /></svg>
-                Dashboard
-            </a>
-            <div class="sidebar-group" role="group" aria-labelledby="sidebar-store-title">
-                <p class="sidebar-group__title" id="sidebar-store-title">Store</p>
-                <a class="sidebar-link@(Active("AdminProducts"))" asp-controller="AdminProducts" asp-action="Index" aria-current="@(controller == "AdminProducts" ? "page" : null)">
-                    <svg class="icon" aria-hidden="true"><use href="#i-box" /></svg>
-                    My products
+<div class="admin-workspace">
+    <aside class="admin-sidebar offcanvas-lg offcanvas-start" id="adminSidebar" tabindex="-1" aria-label="Management navigation">
+        <div class="sidebar-inner">
+            <div class="sidebar-brand">
+                <a class="brand brand--admin" asp-controller="Home" asp-action="Index" aria-label="AMZN admin home">
+                    <span class="brand-wordmark">AMZN<span class="brand-mark" aria-hidden="true"></span></span>
+                    <span class="brand-caption">ADMIN PANEL</span>
                 </a>
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <a class="sidebar-link@(Active("AdminDiscounts"))" asp-controller="AdminDiscounts" asp-action="Index" aria-current="@(controller == "AdminDiscounts" ? "page" : null)">
-                        <svg class="icon" aria-hidden="true"><use href="#i-discount" /></svg>
-                        Discounts
-                    </a>
-                }
+                <button class="sidebar-close" type="button" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="Close navigation">
+                    <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+                </button>
             </div>
-            @if (isAdmin)
+            <nav class="sidebar-nav" aria-label="Catalog management">
+                <a class="sidebar-link@(Active("Home", "Index"))" asp-controller="Home" asp-action="Index" aria-current="@(Active("Home", "Index") != "" ? "page" : null)">
+                    <svg class="icon" aria-hidden="true"><use href="#i-home" /></svg>
+                    Dashboard
+                </a>
+                <div class="sidebar-group" role="group" aria-labelledby="sidebar-store-title">
+                    <p class="sidebar-group__title" id="sidebar-store-title">Store</p>
+                    <a class="sidebar-link@(Active("AdminProducts"))" asp-controller="AdminProducts" asp-action="Index" aria-current="@(controller == "AdminProducts" ? "page" : null)">
+                        <svg class="icon" aria-hidden="true"><use href="#i-box" /></svg>
+                        My products
+                    </a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="sidebar-link@(Active("AdminDiscounts"))" asp-controller="AdminDiscounts" asp-action="Index" aria-current="@(controller == "AdminDiscounts" ? "page" : null)">
+                            <svg class="icon" aria-hidden="true"><use href="#i-discount" /></svg>
+                            Discounts
+                        </a>
+                    }
+                </div>
+                @if (isAdmin)
+                {
+                    <div class="sidebar-group" role="group" aria-labelledby="sidebar-admin-title">
+                        <p class="sidebar-group__title" id="sidebar-admin-title">Admin</p>
+                        <a class="sidebar-link@(Active("AdminBrands"))" asp-controller="AdminBrands" asp-action="Index" aria-current="@(controller == "AdminBrands" ? "page" : null)">
+                            <svg class="icon" aria-hidden="true"><use href="#i-tag" /></svg>
+                            Brands
+                        </a>
+                        <a class="sidebar-link@(Active("AdminCategories"))" asp-controller="AdminCategories" asp-action="Index" aria-current="@(controller == "AdminCategories" ? "page" : null)">
+                            <svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg>
+                            Categories
+                        </a>
+                        <a class="sidebar-link@(Active("AdminUsers", "Create"))" asp-controller="AdminUsers" asp-action="Create" aria-current="@(Active("AdminUsers", "Create") != "" ? "page" : null)">
+                            <svg class="icon" aria-hidden="true"><use href="#i-user" /></svg>
+                            Add user
+                        </a>
+                    </div>
+                }
+            </nav>
+            @if (isAuthorized)
             {
-                <div class="sidebar-group" role="group" aria-labelledby="sidebar-admin-title">
-                    <p class="sidebar-group__title" id="sidebar-admin-title">Admin</p>
-                    <a class="sidebar-link@(Active("AdminBrands"))" asp-controller="AdminBrands" asp-action="Index" aria-current="@(controller == "AdminBrands" ? "page" : null)">
-                        <svg class="icon" aria-hidden="true"><use href="#i-tag" /></svg>
-                        Brands
-                    </a>
-                    <a class="sidebar-link@(Active("AdminCategories"))" asp-controller="AdminCategories" asp-action="Index" aria-current="@(controller == "AdminCategories" ? "page" : null)">
-                        <svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg>
-                        Categories
-                    </a>
-                    <a class="sidebar-link@(Active("AdminUsers", "Create"))" asp-controller="AdminUsers" asp-action="Create" aria-current="@(Active("AdminUsers", "Create") != "" ? "page" : null)">
-                        <svg class="icon" aria-hidden="true"><use href="#i-user" /></svg>
-                        Add user
+                <div class="sidebar-profile">
+                    <a class="sidebar-link@(Active("AdminProfile"))" asp-controller="AdminProfile" asp-action="Index"
+                       aria-current="@(controller == "AdminProfile" ? "page" : null)">
+                        <svg class="icon" aria-hidden="true"><use href="#i-profile" /></svg>
+                        My profile
                     </a>
                 </div>
             }
-        </nav>
-    </div>
-</aside>
-<header class="admin-topbar">
-    <div class="topbar-location">
-        <button class="menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar" aria-controls="adminSidebar" aria-label="Open navigation">
-            <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg>
-        </button>
-        <a class="brand brand--admin topbar-brand" asp-controller="Home" asp-action="Index" aria-label="AMZN admin home">
-            <span class="brand-wordmark">AMZN<span class="brand-mark" aria-hidden="true"></span></span>
-            <span class="brand-caption">ADMIN PANEL</span>
-        </a>
-        <nav class="page-breadcrumb" aria-label="Breadcrumb">
-            <a href="@(parentUrl ?? Url.Action("Index", "Home"))">@(parentTitle ?? "Catalog")</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">@ViewData["Title"]</span>
-        </nav>
-    </div>
-    <nav class="topbar-actions" aria-label="Account and display settings">
-        @if (Configuration.GetValue<bool>("Swagger:Enabled"))
-        {
-            <a class="topbar-button api-docs-button" href="@Url.Content("~/swagger")" target="_blank" rel="noopener" title="Open Swagger API documentation" aria-label="API documentation (opens a new tab)">
-                <svg class="icon icon--small" aria-hidden="true"><use href="#i-code" /></svg>
-                <span class="api-docs-label--full">API documentation</span>
-                <span class="api-docs-label--short">API docs</span>
-                <svg class="icon icon--small api-docs-external" aria-hidden="true"><use href="#i-external" /></svg>
-            </a>
-        }
-        <partial name="_ThemeToggle" />
-        <div class="topbar-account">
-            @if (isAuthorized)
-            {
-                <form asp-controller="Admin" asp-action="Logout" method="post">
-                    <button type="submit" class="topbar-button" title="@userName">
-                        <span class="account-avatar" aria-hidden="true">@firstLetter</span>
-                        Sign out
-                    </button>
-                </form>
-            }
-            else
-            {
-                <button type="button" class="topbar-button" data-bs-toggle="modal" data-bs-target="#authModal">Sign in</button>
-                <a class="action-button action-button--secondary topbar-register" asp-controller="Admin" asp-action="SignUp">Register</a>
-            }
         </div>
-    </nav>
-</header>
-<div class="admin-workspace">
+    </aside>
+    <header class="admin-topbar">
+        <div class="topbar-location">
+            <button class="menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar" aria-controls="adminSidebar" aria-label="Open navigation">
+                <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg>
+            </button>
+            <a class="brand brand--admin topbar-brand" asp-controller="Home" asp-action="Index" aria-label="AMZN admin home">
+                <span class="brand-wordmark">AMZN<span class="brand-mark" aria-hidden="true"></span></span>
+                <span class="brand-caption">ADMIN PANEL</span>
+            </a>
+            <nav class="page-breadcrumb" aria-label="Breadcrumb">
+                <a href="@(parentUrl ?? Url.Action("Index", "Home"))">@(parentTitle ?? "Catalog")</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">@ViewData["Title"]</span>
+            </nav>
+        </div>
+        <nav class="topbar-actions" aria-label="Account and display settings">
+            @if (Configuration.GetValue<bool>("Swagger:Enabled"))
+            {
+                <a class="topbar-button api-docs-button" href="@Url.Content("~/swagger")" target="_blank" rel="noopener" title="Open Swagger API documentation" aria-label="API documentation (opens a new tab)">
+                    <svg class="icon icon--small" aria-hidden="true"><use href="#i-code" /></svg>
+                    <span class="api-docs-label--full">API documentation</span>
+                    <span class="api-docs-label--short">API docs</span>
+                    <svg class="icon icon--small api-docs-external" aria-hidden="true"><use href="#i-external" /></svg>
+                </a>
+            }
+            <partial name="_ThemeToggle" />
+            <div class="topbar-account">
+                @if (isAuthorized)
+                {
+                    <partial name="_UserMenu" />
+                }
+                else
+                {
+                    <button type="button" class="topbar-button" data-bs-toggle="modal" data-bs-target="#authModal">Sign in</button>
+                    <a class="action-button action-button--secondary topbar-register" asp-controller="Admin" asp-action="SignUp">Register</a>
+                }
+            </div>
+        </nav>
+    </header>
     <main class="admin-content" id="main-content" tabindex="-1">
         @RenderBody()
     </main>

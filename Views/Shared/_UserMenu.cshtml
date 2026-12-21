@@ -1,0 +1,37 @@
+@using System.Security.Claims
+@using AMZN.Models.User
+@{
+    var avatar = new UserAvatarModel(User.FindFirstValue(ClaimTypes.GivenName),
+        User.FindFirstValue(ClaimTypes.Surname), User.FindFirstValue(ClaimTypes.Email));
+    string label = avatar.FullName.Length > 0 ? avatar.FullName : "My account";
+}
+<div class="dropdown user-menu">
+    <button class="topbar-button user-menu-toggle" type="button" data-bs-toggle="dropdown"
+            aria-expanded="false" aria-label="Account menu: @label">
+        <partial name="_UserAvatar" model="avatar" />
+        <span class="user-menu-name">@label</span>
+        <svg class="icon icon--small" aria-hidden="true"><use href="#i-chevron-right" /></svg>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+        <div class="user-menu-identity">
+            <partial name="_UserAvatar" model="avatar" />
+            <div>
+                @if (avatar.FullName.Length > 0)
+                {
+                    <strong>@avatar.FullName</strong>
+                }
+                <span>@avatar.Email</span>
+            </div>
+        </div>
+        <a class="dropdown-item" asp-controller="AdminProfile" asp-action="Index">
+            <svg class="icon" aria-hidden="true"><use href="#i-profile" /></svg>
+            My profile
+        </a>
+        <form asp-controller="Admin" asp-action="Logout" method="post">
+            <button type="submit" class="dropdown-item">
+                <svg class="icon" aria-hidden="true"><use href="#i-logout" /></svg>
+                Sign out
+            </button>
+        </form>
+    </div>
+</div>

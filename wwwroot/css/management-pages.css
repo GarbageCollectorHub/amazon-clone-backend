@@ -1,7 +1,6 @@
 /* Shared management shell */
 .admin-sidebar {
     --bs-offcanvas-width: 280px;
-    width: var(--ui-sidebar-width);
     background: var(--ui-surface) !important;
     color: var(--ui-text);
     border-right: 1px solid var(--ui-border);
@@ -67,6 +66,16 @@
 .sidebar-group {
     margin-top: 18px;
 }
+.sidebar-profile {
+    margin-top: auto;
+    padding-top: 16px;
+}
+.sidebar-profile::before {
+    content: "";
+    display: block;
+    border-top: 1px solid var(--ui-border);
+    margin-bottom: 14px;
+}
 .sidebar-group__title {
     margin: 0 0 6px;
     padding-inline: 14px;
@@ -111,13 +120,93 @@
 .account-avatar {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: var(--avatar-size, 36px);
+    height: var(--avatar-size, 36px);
+    flex: none;
     border-radius: 50%;
+    border: 1px solid var(--bs-primary-border-subtle);
+    background: var(--ui-selected);
+    color: var(--ui-selected-text);
+    font-size: var(--avatar-font, 13px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: normal;
+}
+.account-avatar > span {
+    /* Center the capital letters, not the extra space below the baseline. */
+    text-box: trim-both cap alphabetic;
+}
+.user-menu .user-menu-toggle {
+    max-width: 232px;
+    padding: 4px 14px 4px 4px;
+    gap: 10px;
     background: var(--ui-soft);
+    border-color: color-mix(in srgb, var(--ui-border) 65%, transparent);
+    color: var(--ui-text);
+    border-radius: 999px;
+    transition: background-color .16s, border-color .16s;
+}
+.user-menu-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 15px;
+    font-weight: 600;
+}
+.user-menu-toggle .icon {
+    margin-inline-start: 4px;
+    color: var(--ui-muted);
+    transform: rotate(90deg);
+    transition: transform .18s;
+}
+.user-menu-toggle[aria-expanded="true"] .icon {
+    transform: rotate(-90deg);
+}
+.user-menu-toggle:hover, .user-menu-toggle:focus-visible,
+.user-menu-toggle[aria-expanded="true"] {
+    border-color: var(--ui-accent);
+    background: var(--ui-selected);
+}
+.user-menu .dropdown-menu {
+    width: min(280px, 90vw);
+    padding: 8px;
+    border: 1px solid var(--ui-border);
+    border-radius: 10px;
+    background: var(--ui-surface);
+    box-shadow: 0 9px 27px #0003;
+}
+.user-menu-identity, .user-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.user-menu-identity {
+    padding: 10px 9px 15px;
+    border-bottom: 1px solid var(--ui-border);
+    margin-bottom: 5px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.user-menu-identity > div > span {
+    display: block;
+    font-size: 13px;
+    margin-top: 3px;
+    color: var(--ui-muted);
+}
+.user-menu .dropdown-item {
+    min-height: 41px;
+    padding: 10px;
+    border-radius: 6px;
     color: var(--ui-text);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 500;
+}
+.user-menu .dropdown-item .icon {
+    color: var(--ui-muted);
+    width: 17px;
+    height: 17px;
+}
+.user-menu .dropdown-item:is(:hover, :focus) {
+    background: var(--ui-soft);
 }
 .sidebar-close, .menu-button {
     display: grid;
@@ -216,6 +305,7 @@
 .admin-content {
     padding: 28px;
     min-width: 0;
+    width: 100%;
     max-width: 1440px;
     margin-inline: auto;
 }
@@ -223,13 +313,16 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 4px 10px;
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
 }
 .page-breadcrumb a {
-    color: var(--ui-text);
+    color: var(--ui-muted);
     text-underline-offset: 3px;
+}
+.page-breadcrumb a:hover {
+    color: var(--bs-link-hover-color);
 }
 .page-breadcrumb span[aria-hidden] {
     color: var(--ui-muted);
@@ -502,10 +595,6 @@ textarea.form-control {
     margin: 12px 0 0;
     color: var(--ui-muted);
 }
-/* The root gutter reserves scrollbar space instead of Bootstrap's inline padding. */
-body.theme-scope.modal-open, .theme-scope .modal {
-    padding-right: 0 !important;
-}
 .product-delete-modal .modal-content, .modal-content {
     background: var(--ui-surface);
     color: var(--ui-text);
@@ -592,17 +681,20 @@ body.theme-scope.modal-open, .theme-scope .modal {
     }
 }
 @media (min-width: 992px) {
+    .admin-workspace {
+        display: grid;
+        grid-template-columns: var(--ui-sidebar-width) minmax(0, 1fr);
+        grid-template-rows: max-content minmax(0, 1fr);
+    }
     .admin-sidebar {
-        position: fixed !important;
-        inset: 0 auto 0 0;
+        grid-row: 1 / -1;
+        position: sticky;
+        top: 0;
         height: 100dvh;
         overflow-y: auto;
     }
-    .admin-workspace {
-        margin-left: var(--ui-sidebar-width);
-    }
     .admin-topbar {
-        margin-left: var(--ui-sidebar-width);
+        grid-column: 2;
     }
     .topbar-brand, .menu-button, .sidebar-close {
         display: none;
@@ -619,31 +711,50 @@ body.theme-scope.modal-open, .theme-scope .modal {
     .admin-topbar {
         padding: 14px 24px;
     }
-    .topbar-location .page-breadcrumb {
-        display: none;
-    }
-    .api-docs-label--full, .api-docs-external {
-        display: none;
-    }
-    .api-docs-label--short {
-        display: inline;
-    }
-    .management-page__title {
-        font-size: 36px;
-    }
     .sidebar-brand {
         padding-bottom: 26px;
     }
 }
+@media (max-width: 1319.98px) {
+    .topbar-actions .theme-label, .api-docs-label--full, .api-docs-external { display: none; }
+    .api-docs-label--short { display: inline; }
+    .user-menu .user-menu-toggle { max-width: 216px; }
+    .user-menu-name { font-size: 14px; }
+}
+@media (max-width: 1099.98px) {
+    .page-breadcrumb { font-size: 14px; gap: 4px 7px; }
+    .topbar-actions .api-docs-label--short { display: none; }
+}
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .topbar-brand { display: none; }
+}
+@media (max-width: 767.98px) {
+    .user-menu-name { display: none; }
+    .user-menu .user-menu-toggle { padding: 3px 8px 3px 3px; gap: 0; }
+    .admin-topbar { flex-wrap: wrap; gap: 10px; }
+    .topbar-location { display: contents; }
+    .page-breadcrumb { order: 3; width: 100%; }
+    .topbar-actions { margin-left: auto; }
+    .admin-workspace ~ .success-toast-container {
+        top: auto !important;
+        bottom: 0;
+        max-width: 100%;
+    }
+}
+@media (max-width: 439.98px) {
+    .topbar-brand .brand-caption { display: none; }
+    .admin-topbar .topbar-brand { font-size: 21px; }
+    .admin-topbar .topbar-brand .brand-mark { width: 10px; height: 10px; }
+    .admin-topbar .topbar-actions { gap: 2px; }
+    .admin-topbar .topbar-actions .api-docs-button { padding: 8px; }
+}
+@media (max-width: 359.98px) {
+    .admin-topbar .topbar-brand { display: none; }
+}
 @media (max-width: 575.98px) {
     .admin-topbar {
-        align-items: flex-start;
-        gap: 12px;
-        padding: 14px 16px;
-    }
-    .topbar-location {
         gap: 8px;
-        padding-top: 4px;
+        padding: 10px 16px;
     }
     .topbar-brand {
         font-size: 24px;
@@ -661,13 +772,12 @@ body.theme-scope.modal-open, .theme-scope .modal {
     }
     .topbar-account {
         justify-content: flex-end;
-        flex-basis: 100%;
         border: 0;
         margin: 0;
         padding: 0;
         gap: 4px;
     }
-    .topbar-actions .topbar-label, .topbar-actions .theme-label {
+    .topbar-actions .topbar-label {
         display: none;
     }
     .topbar-button {
@@ -677,18 +787,18 @@ body.theme-scope.modal-open, .theme-scope .modal {
         padding: 20px 16px;
     }
     .management-page__title {
-        font-size: 32px;
+        font-size: 26px;
     }
     .management-page__subtitle {
         font-size: 16px;
     }
     .management-page__header {
-        align-items: flex-start;
-        gap: 18px;
-        margin-bottom: 24px;
+        gap: 10px;
+        margin-bottom: 18px;
     }
     .management-page__header > .action-button {
-        width: 100%;
+        padding-inline: 10px;
+        font-size: 14px;
     }
     .panel {
         padding: 18px;

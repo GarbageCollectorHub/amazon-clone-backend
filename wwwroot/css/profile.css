@@ -1,0 +1,145 @@
+.profile-page {
+    max-width: 628px;
+    margin: 6px auto 0;
+    overflow-wrap: anywhere;
+}
+.profile-identity, #profilePhone {
+    display: flex;
+    align-items: center;
+}
+.profile-identity .action-button {
+    flex: none;
+    margin-left: auto;
+    padding: 9px 16px;
+    min-height: 40px;
+    font-size: 14px;
+}
+.profile-card {
+    border: 1px solid var(--ui-border);
+    border-radius: 9px;
+    background: var(--ui-surface);
+}
+.profile-identity {
+    gap: 16px;
+    padding: 24px;
+    border-radius: 8px 8px 0 0;
+    background: var(--ui-soft);
+    border-bottom: 1px solid var(--ui-border);
+    color: var(--ui-muted);
+    font-size: 14px;
+}
+.profile-identity .account-avatar {
+    --avatar-size: 56px;
+    --avatar-font: 20px;
+}
+.profile-identity h1 {
+    margin: 0 0 3px;
+    color: var(--ui-text);
+    font-size: 21px;
+    font-weight: 650;
+    letter-spacing: -.35px;
+}
+.profile-details {
+    margin: 0;
+    padding: 2px 24px;
+    font-size: 15px;
+}
+.profile-details > div {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    align-items: center;
+    gap: 10px;
+    min-height: 58px;
+}
+.profile-details > div + div {
+    border-top: 1px solid var(--ui-border);
+}
+.profile-details dt {
+    font-weight: 400;
+    color: var(--ui-muted);
+}
+.profile-details dd {
+    margin: 0;
+    font-weight: 500;
+}
+#profilePhone {
+    gap: 10px;
+}
+#profileEditor {
+    --bs-modal-width: 477px;
+    --bs-modal-padding: 20px;
+    --bs-modal-header-padding: 20px;
+}
+#profileEditor .modal-body, .profile-names {
+    display: grid;
+    gap: 18px;
+}
+.profile-names {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+#profileEditor .form-control {
+    background: var(--ui-bg);
+    font-size: 15px;
+}
+#profileEditor .iti {
+    display: block;
+    --iti-hover-color: var(--ui-selected);
+    --iti-border-color: var(--ui-border);
+    --iti-dropdown-bg: var(--ui-surface);
+    --iti-dialcode-color: var(--ui-muted);
+    --iti-arrow-color: var(--ui-muted);
+    --iti-search-icon-color: var(--ui-muted);
+}
+#profileEditor .iti__selected-country {
+    padding-right: 10px;
+    background: var(--ui-soft);
+    border-radius: 6px 0 0 6px;
+    border-right: 1px solid var(--ui-border);
+    color: var(--ui-text);
+}
+#profileEditor .iti__selected-dial-code {
+    font-size: 14px;
+    font-weight: 600;
+}
+#profileEditor input[type="tel"] {
+    text-indent: 12px;
+}
+#profileEditor .modal-title {
+    font-weight: 650;
+}
+#profileEditor .modal-footer .action-button {
+    font-size: 14px;
+    min-height: 40px;
+    padding: 9px 16px;
+}
+#profileEditor .iti__dropdown-content {
+    bottom: calc(100% + 4px);
+    border-radius: 7px;
+    overflow: hidden;
+    box-shadow: var(--bs-box-shadow);
+}
+#profileEditor .iti__search-input {
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    min-height: 42px;
+}
+#profileEditor .iti__country-list {
+    max-height: min(190px, 30dvh);
+}
+#profileEditor .iti__country {
+    min-height: 40px;
+    white-space: normal;
+}
+@media (max-width: 575px) {
+    .profile-identity { display: grid; grid-template-columns: auto 1fr; padding: 17px 15px; gap: 12px; }
+    .profile-identity .action-button { grid-column: 1 / -1; margin: 4px 0 0; }
+    .profile-identity h1 { font-size: 18px; }
+    .profile-details { padding-inline: 14px; }
+    .profile-details > div { grid-template-columns: 1fr; gap: 3px; padding: 12px 0; }
+    #profileEditor .form-control { font-size: 16px; }
+    #profileEditor .action-button { padding-inline: 12px; }
+}
+@media (max-width: 390px) {
+    .profile-names { grid-template-columns: 1fr; }
+}

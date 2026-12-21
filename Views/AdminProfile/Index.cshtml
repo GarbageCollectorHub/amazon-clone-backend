@@ -1,0 +1,78 @@
+@using System.Globalization
+@model AMZN.Models.User.ProfilePage
+@{
+    ViewData["Title"] = "My profile";
+    var profile = Model.Profile;
+    var culture = CultureInfo.GetCultureInfo("en-US");
+    var avatar = new AMZN.Models.User.UserAvatarModel(profile.FirstName, profile.LastName, profile.Email);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/intl-tel-input/css/intlTelInput.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+<div class="profile-page">
+    <section class="profile-card" aria-labelledby="profile-name">
+        <div class="profile-identity">
+            <partial name="_UserAvatar" model="avatar" />
+            <div>
+                <h1 id="profile-name">@avatar.FullName</h1>
+                <span>@profile.Email</span>
+            </div>
+            <button class="action-button action-button--primary" type="button" data-bs-toggle="modal" data-bs-target="#profileEditor">
+                <svg class="icon icon--small" aria-hidden="true"><use href="#i-pencil" /></svg>
+                Edit profile
+            </button>
+        </div>
+        <dl class="profile-details">
+            <div><dt>Phone number</dt><dd id="profilePhone" data-number="@profile.PhoneNumber">@(profile.PhoneNumber ?? "Not set")</dd></div>
+            <div><dt>Date of birth</dt><dd>@(profile.BirthDate?.ToString("MMM d, yyyy", culture) ?? "Not set")</dd></div>
+            <div><dt>Role</dt><dd>@profile.Role</dd></div>
+            <div><dt>Member since</dt><dd>@profile.CreatedAt.ToString("MMM d, yyyy", culture)</dd></div>
+        </dl>
+    </section>
+</div>
+<div class="modal fade" id="profileEditor" tabindex="-1" aria-labelledby="profileEditorTitle"
+     aria-hidden="true" data-open="@(!ViewData.ModelState.IsValid)">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Edit" method="post" class="modal-content" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="profileEditorTitle">Edit profile</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="profile-names">
+                    <div>
+                        <label asp-for="Form.FirstName" class="form-label"></label>
+                        <input asp-for="Form.FirstName" class="form-control" autocomplete="given-name" data-saved="@profile.FirstName" />
+                        <span asp-validation-for="Form.FirstName" class="text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Form.LastName" class="form-label"></label>
+                        <input asp-for="Form.LastName" class="form-control" autocomplete="family-name" data-saved="@profile.LastName" />
+                        <span asp-validation-for="Form.LastName" class="text-danger"></span>
+                    </div>
+                </div>
+                <div>
+                    <label asp-for="Form.BirthDate" class="form-label"></label>
+                    <input asp-for="Form.BirthDate" class="form-control" autocomplete="bday"
+                           data-saved="@profile.BirthDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                    <span asp-validation-for="Form.BirthDate" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Form.PhoneNumber" class="form-label"></label>
+                    <input asp-for="Form.PhoneNumber" type="tel" autocomplete="tel" class="form-control"
+                           data-val="false" aria-describedby="profilePhoneError" />
+                    <span asp-validation-for="Form.PhoneNumber" id="profilePhoneError" class="text-danger" role="alert"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-button action-button--secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="action-button action-button--primary" type="submit">Save changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/lib/intl-tel-input/js/intlTelInputWithUtils.min.js" asp-append-version="true"></script>
+    <script src="~/js/profile.js" asp-append-version="true"></script>
+}
