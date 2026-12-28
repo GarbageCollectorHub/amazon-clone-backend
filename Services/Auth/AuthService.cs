@@ -1,6 +1,7 @@
 ﻿using AMZN.Data.Entities;
 using AMZN.DTOs.Auth;
 using AMZN.Repositories.Users;
+using AMZN.Security;
 using AMZN.Security.Passwords;
 using AMZN.Security.Tokens;
 using AMZN.ErrorHandling;
@@ -89,7 +90,6 @@ namespace AMZN.Services.Auth
         }
 
 
-        // Login
         public async Task<AuthResponseDto> LoginAsync(LoginRequestDto dto)
         {
             string email = NormalizeEmail(dto.Email);
@@ -105,7 +105,16 @@ namespace AMZN.Services.Auth
                     throw new ApiException(ErrorCodes.AuthInvalidCredentials, "Invalid credentials", StatusCodes.Status401Unauthorized);
                 }
 
-                AuthResponseDto response = await IssueTokenPairAsync(user);
+                // Пока проверялся пароль, пользователь мог сменить его или email.
+                // Перед выдачей токенов ещё раз сверяем адрес и хеш пароля под блокировкой.
+                AuthResponseDto response = await _transactionManager.ExecuteAsync(async () =>
+                {
+                    var current = await _users.GetByIdForUpdateAsync(user.Id);
+                    if (current is null || current.Email != user.Email || current.PasswordHash != user.PasswordHash)
+                        throw new ApiException(ErrorCodes.AuthInvalidCredentials, "Invalid credentials", 401);
+
+                    return await IssueTokenPairAsync(current);
+                });
                 _logger.LogInformation("Login success: userId={UserId}, email={Email}", user.Id, email);
                 return response;
             }
@@ -120,6 +129,26 @@ namespace AMZN.Services.Auth
         }
 
 
+        public async Task<AuthResponseDto> DemoLoginAsync()
+        {
+            try
+            {
+                return await _transactionManager.ExecuteAsync(async () =>
+                {
+                    var user = await _users.GetByIdForUpdateAsync(DemoAccount.UserId);
+                    if (user is null)
+                        throw new ApiException(ErrorCodes.AuthInvalidCredentials, "Demo account unavailable.", 401);
+
+                    return await IssueTokenPairAsync(user);
+                });
+            }
+            catch (Exception exception) when (IsSqlDatabaseUnavailable(exception))
+            {
+                _logger.LogWarning(exception, "The database was unavailable during demo sign-in");
+                throw new ApiException(ErrorCodes.DatabaseUnavailable, "The database is temporarily unavailable.", 503);
+            }
+        }
+
         public async Task<AuthResponseDto> RefreshAsync(RefreshRequestDto dto)
         {
             if (string.IsNullOrWhiteSpace(dto.RefreshToken))
@@ -133,14 +162,18 @@ namespace AMZN.Services.Auth
             return await _transactionManager.ExecuteAsync(async () =>
             {
                 UserRefreshToken? storedToken = await _refreshTokens.GetValidByHashAsync(tokenHash);
-                if (storedToken == null || !await _refreshTokens.TryRevokeAsync(tokenHash))
+
+                // Пока ждали блокировку записи пользователя, токен могли отозвать.
+                // TryRevokeAsync повторно проверяет его при обновлении записи в БД.
+                var user = storedToken is null ? null : await _users.GetByIdForUpdateAsync(storedToken.UserId);
+                if (user is null || !await _refreshTokens.TryRevokeAsync(tokenHash))
                 {
                     _logger.LogWarning("Refresh failed: invalid refresh token");
                     throw new ApiException(ErrorCodes.AuthInvalidRefreshToken, "Invalid refresh token", StatusCodes.Status401Unauthorized);
                 }
 
-                AuthResponseDto response = await IssueTokenPairAsync(storedToken.User);
-                _logger.LogInformation("Refresh success: userId={UserId}", storedToken.UserId);
+                AuthResponseDto response = await IssueTokenPairAsync(user);
+                _logger.LogInformation("Refresh success: userId={UserId}", user.Id);
 
                 return response;
             });
@@ -168,7 +201,7 @@ namespace AMZN.Services.Auth
                     return sqlException.Number == SqlDatabaseUnavailableErrorNumber;
                 }
 
-                // Show the retry notice only if all failed connection attempts report the same SQL error.
+                // Если среди попыток подключения были другие ошибки, не списываем их на паузу Azure SQL.
                 if (exception is AggregateException aggregateException)
                 {
                     var attempts = aggregateException.Flatten().InnerExceptions;

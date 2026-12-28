@@ -12,21 +12,13 @@ namespace AMZN.Controllers.Api;
 [Authorize]
 [EnableRateLimiting(RateLimitingExtensions.AccountApiPolicy)]
 [ApiController]
-public class AccountController : ControllerBase
+public class AccountController(AccountService accounts) : ControllerBase
 {
-    private readonly AccountService _accountService;
-
-    public AccountController(
-        AccountService accountService)
-    {
-        _accountService = accountService;
-    }
-
     [HttpGet("profile")]
     public async Task<ActionResult<ProfileResponseDto>> GetProfile(CancellationToken ct)
     {
         Guid userId = User.GetRequiredUserId();
-        return ProfileResult(await _accountService.GetProfileAsync(userId, ct));
+        return ProfileResult(await accounts.GetProfileAsync(userId, ct));
     }
 
     [HttpPut("profile")]
@@ -34,7 +26,62 @@ public class AccountController : ControllerBase
         [FromBody] UpdateProfileRequestDto request, CancellationToken ct)
     {
         Guid userId = User.GetRequiredUserId();
-        return ProfileResult(await _accountService.UpdateProfileAsync(userId, request, ct));
+        return ProfileResult(await accounts.UpdateProfileAsync(userId, request, ct));
+    }
+
+    [HttpPut("email")]
+    public async Task<IActionResult> ChangeEmail([FromBody] ChangeEmailRequestDto request, CancellationToken ct)
+    {
+        var result = await accounts.ChangeEmailAsync(User.GetRequiredUserId(), request, ct);
+        return AccountResponse(result);
+    }
+
+    [HttpPut("password")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestDto request, CancellationToken ct)
+    {
+        var result = await accounts.ChangePasswordAsync(User.GetRequiredUserId(), request, ct);
+        return AccountResponse(result);
+    }
+
+    [HttpPost("~/api/user/delete")]
+    public async Task<IActionResult> DeleteUser([FromBody] DeleteAccountRequestDto request)
+    {
+        var result = await accounts.DeleteUserAsync(User.GetRequiredUserId(), request.CurrentPassword);
+        return AccountResponse(result, StatusCodes.Status200OK);
+    }
+
+    [HttpPost("~/api/user/addPaymentMethod")]
+    public async Task<ActionResult<PaymentMethodResponseDto>> AddPaymentMethod(
+        [FromBody] PaymentMethodRequestDto request)
+    {
+        var userId = User.GetRequiredUserId();
+        PaymentMethodResponseDto response = await accounts.AddPaymentMethod(request, userId);
+        return StatusCode(StatusCodes.Status200OK, response);
+    }
+
+    [HttpGet("~/api/user/getPaymentMethods")]
+    public async Task<ActionResult<List<PaymentMethodResponseDto>>> GetPaymentMethods()
+    {
+        var userId = User.GetRequiredUserId();
+        List<PaymentMethodResponseDto> response = await accounts.GetUserPaymentMethods(userId);
+        return StatusCode(StatusCodes.Status200OK, response);
+    }
+
+    [HttpPost("~/api/user/addDeliveryAddress")]
+    public async Task<ActionResult<DeliveryAddressResponseDto>> AddDeliveryAddress(
+        [FromBody] DeliveryAddressRequestDto request)
+    {
+        var userId = User.GetRequiredUserId();
+        DeliveryAddressResponseDto response = await accounts.AddDeliveryAddress(request, userId);
+        return StatusCode(StatusCodes.Status200OK, response);
+    }
+
+    [HttpGet("~/api/user/getDeliveryAddresses")]
+    public async Task<ActionResult<List<DeliveryAddressResponseDto>>> GetDeliveryAddresses()
+    {
+        var userId = User.GetRequiredUserId();
+        List<DeliveryAddressResponseDto> response = await accounts.GetUserDeliveryAddresses(userId);
+        return StatusCode(StatusCodes.Status200OK, response);
     }
 
     private ActionResult<ProfileResponseDto> ProfileResult(ProfileResponseDto? profile)
@@ -45,50 +92,21 @@ public class AccountController : ControllerBase
         return Ok(profile);
     }
 
-    // POST api/user/delete
-    [HttpPost("~/api/user/delete")]
-    public async Task<ActionResult> DeleteUser()
+    private IActionResult AccountResponse(AccountChangeResult result, int successStatus = StatusCodes.Status204NoContent)
     {
-        var userId = User.GetRequiredUserId();
-        await _accountService.DeleteUserAsync(userId);
-        return StatusCode(StatusCodes.Status200OK);
-    }
+        if (result == AccountChangeResult.Success)
+        {
+            Response.DeleteSessionCookies();
+            return StatusCode(successStatus);
+        }
 
-    // POST api/user/addPaymentMethod
-    [HttpPost("~/api/user/addPaymentMethod")]
-    public async Task<ActionResult<PaymentMethodResponseDto>> AddPaymentMethod(
-        [FromBody] PaymentMethodRequestDto request)
-    {
-        var userId = User.GetRequiredUserId();
-        PaymentMethodResponseDto response = await _accountService.AddPaymentMethod(request, userId);
-        return StatusCode(StatusCodes.Status200OK, response);
-    }
-
-    // GET api/user/getPaymentMethods
-    [HttpGet("~/api/user/getPaymentMethods")]
-    public async Task<ActionResult<List<PaymentMethodResponseDto>>> GetPaymentMethods()
-    {
-        var userId = User.GetRequiredUserId();
-        List<PaymentMethodResponseDto> response = await _accountService.GetUserPaymentMethods(userId);
-        return StatusCode(StatusCodes.Status200OK, response);
-    }
-
-    // POST api/user/addDeliveryAddress
-    [HttpPost("~/api/user/addDeliveryAddress")]
-    public async Task<ActionResult<DeliveryAddressResponseDto>> AddDeliveryAddress(
-        [FromBody] DeliveryAddressRequestDto request)
-    {
-        var userId = User.GetRequiredUserId();
-        DeliveryAddressResponseDto response = await _accountService.AddDeliveryAddress(request, userId);
-        return StatusCode(StatusCodes.Status200OK, response);
-    }
-
-    // GET api/user/getDeliveryAddresses
-    [HttpGet("~/api/user/getDeliveryAddresses")]
-    public async Task<ActionResult<List<DeliveryAddressResponseDto>>> GetDeliveryAddresses()
-    {
-        var userId = User.GetRequiredUserId();
-        List<DeliveryAddressResponseDto> response = await _accountService.GetUserDeliveryAddresses(userId);
-        return StatusCode(StatusCodes.Status200OK, response);
+        string message = result.GetErrorMessage();
+        throw result switch
+        {
+            AccountChangeResult.UserNotFound => new ApiException(ErrorCodes.UserNotFound, message, StatusCodes.Status404NotFound),
+            AccountChangeResult.EmailTaken => new ApiException(ErrorCodes.AuthEmailTaken, message, StatusCodes.Status409Conflict),
+            AccountChangeResult.IncorrectPassword => new ApiException(ErrorCodes.AuthInvalidCredentials, message, StatusCodes.Status400BadRequest),
+            _ => new ApiException(ErrorCodes.ValidationError, message, StatusCodes.Status400BadRequest)
+        };
     }
 }

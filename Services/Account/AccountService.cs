@@ -1,5 +1,6 @@
 ﻿using AMZN.Data.Entities;
 using AMZN.DTOs.Account;
+using AMZN.Security.Passwords;
 using AMZN.Repositories.Users;
 using AMZN.ErrorHandling;
 using AMZN.Shared.Transactions;
@@ -10,16 +11,22 @@ public class AccountService
 {
     private readonly IUserRepository _userRepository;
     private readonly IDeletedUserRepository _deletedUserRepository;
+    private readonly IUserRefreshTokenRepository _refreshTokens;
+    private readonly IPasswordHasher _passwordHasher;
     private readonly ITransactionManager _transactionManager;
 
     public AccountService(
         IUserRepository userRepository,
         IDeletedUserRepository deletedUserRepository,
-        ITransactionManager transactionManager)
+        ITransactionManager transactionManager,
+        IPasswordHasher passwordHasher,
+        IUserRefreshTokenRepository refreshTokens)
     {
         _userRepository = userRepository;
         _deletedUserRepository = deletedUserRepository;
         _transactionManager = transactionManager;
+        _passwordHasher = passwordHasher;
+        _refreshTokens = refreshTokens;
     }
 
     public async Task<ProfileResponseDto?> GetProfileAsync(Guid userId, CancellationToken ct)
@@ -28,6 +35,10 @@ public class AccountService
         return user is null ? null : MapToProfileDto(user);
     }
 
+    /// <summary>
+    /// Обновляет имя, фамилию, телефон и дату рождения. Чтобы удалить сохранённый
+    /// телефон или дату рождения, передайте <see langword="null"/> в соответствующем поле.
+    /// </summary>
     public async Task<ProfileResponseDto?> UpdateProfileAsync(
         Guid userId, UpdateProfileRequestDto request, CancellationToken ct)
     {
@@ -60,26 +71,86 @@ public class AccountService
         };
     }
 
-    public async Task DeleteUserAsync(Guid userId)
+    /// <summary>
+    /// Проверяет текущий пароль и меняет email для входа без подтверждения по почте.
+    /// При смене адреса отзывает все refresh-токены пользователя.
+    /// </summary>
+    public Task<AccountChangeResult> ChangeEmailAsync(Guid userId, ChangeEmailRequestDto request, CancellationToken ct)
     {
-        var user = await _userRepository.GetUserByIdAsync(userId);
-        if (user == null)
+        return ExecuteWithPasswordAsync(userId, request.CurrentPassword, async user =>
         {
-            throw new ApiException(ErrorCodes.UserNotFound, "User not found", StatusCodes.Status404NotFound);
-        }
+            string email = request.NewEmail.Trim().ToLowerInvariant();
+            if (string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+                return AccountChangeResult.EmailUnchanged;
 
-        DeletedUser deletedUser = new()
+            // Между проверкой email и сохранением другой пользователь может занять адрес.
+            // Поэтому полагаемся на уникальный индекс в БД.
+            if (!await _userRepository.TryChangeEmailAsync(user, email, ct))
+                return AccountChangeResult.EmailTaken;
+
+            await _refreshTokens.RevokeAllAsync(userId, ct);
+            return AccountChangeResult.Success;
+        });
+    }
+
+    /// <summary>
+    /// Проверяет текущий пароль, сохраняет хеш нового и отзывает все refresh-токены
+    /// пользователя. Уже выданные access-токены действуют до истечения их срока.
+    /// </summary>
+    public Task<AccountChangeResult> ChangePasswordAsync(Guid userId, ChangePasswordRequestDto request, CancellationToken ct)
+    {
+        return ExecuteWithPasswordAsync(userId, request.CurrentPassword, async user =>
         {
-            Id = Guid.NewGuid(),
-            FirstName = user.FirstName,
-            LastName = user.LastName,
-            Email = user.Email,
-            PhoneNumber = user.PhoneNumber,
-            BirthDate = user.BirthDate,
-            DeletedAt = DateTime.UtcNow,
-        };
-        await _userRepository.DeleteUserAsync(user);
-        await _deletedUserRepository.AddAsync(deletedUser);
+            if (request.NewPassword == request.CurrentPassword)
+                return AccountChangeResult.PasswordUnchanged;
+
+            user.PasswordHash = _passwordHasher.HashPassword(request.NewPassword);
+            await _userRepository.SaveChangesAsync(ct);
+            await _refreshTokens.RevokeAllAsync(userId, ct);
+            return AccountChangeResult.Success;
+        });
+    }
+
+    /// <summary>
+    /// После проверки пароля удаляет аккаунт из Users. Имя, фамилию, email,
+    /// телефон и дату рождения сохраняет в DeletedUsers.
+    /// </summary>
+    public Task<AccountChangeResult> DeleteUserAsync(Guid userId, string currentPassword)
+    {
+        return ExecuteWithPasswordAsync(userId, currentPassword, async user =>
+        {
+            DeletedUser deletedUser = new()
+            {
+                Id = Guid.NewGuid(),
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                BirthDate = user.BirthDate,
+                DeletedAt = DateTime.UtcNow,
+            };
+            await _userRepository.DeleteUserAsync(user);
+            await _deletedUserRepository.AddAsync(deletedUser);
+            return AccountChangeResult.Success;
+        });
+    }
+
+    // Блокировка действует до конца транзакции, чтобы другой запрос не мог
+    // сменить пароль между проверкой и сохранением.
+    private Task<AccountChangeResult> ExecuteWithPasswordAsync(
+        Guid userId, string currentPassword, Func<User, Task<AccountChangeResult>> action)
+    {
+        return _transactionManager.ExecuteAsync(async () =>
+        {
+            var user = await _userRepository.GetByIdForUpdateAsync(userId);
+            if (user is null)
+                return AccountChangeResult.UserNotFound;
+
+            if (!_passwordHasher.VerifyPassword(currentPassword, user.PasswordHash))
+                return AccountChangeResult.IncorrectPassword;
+
+            return await action(user);
+        });
     }
 
     public async Task<PaymentMethodResponseDto> AddPaymentMethod(PaymentMethodRequestDto dto, Guid userId)

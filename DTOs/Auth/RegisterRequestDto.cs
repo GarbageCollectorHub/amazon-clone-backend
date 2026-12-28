@@ -34,6 +34,7 @@ namespace AMZN.DTOs.Auth
         [Required(ErrorMessage = ValidationMessages.Required)]
         [StringLength(UserLimits.PasswordMaxLength, MinimumLength = UserLimits.PasswordMinLength, ErrorMessage = ValidationMessages.LengthRange)]
         [RegularExpression(UserLimits.PasswordPattern, ErrorMessage = ValidationMessages.PasswordFormat)]
+        [PasswordByteLength]
         [DataType(DataType.Password)]
         public string Password { get; set; } = "";
 

@@ -23,6 +23,8 @@ public class AdminAntiforgeryTests
     [InlineData("/Admin/DemoLogin")]
     [InlineData("/Admin/Logout")]
     [InlineData("/Admin/Profile/Edit")]
+    [InlineData("/Admin/Profile/Email")]
+    [InlineData("/Admin/Profile/Password")]
     [InlineData("/Admin/Register")]
     [InlineData("/Admin/Users/Create")]
     [InlineData("/Admin/Categories/Create")]

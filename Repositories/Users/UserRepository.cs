@@ -1,5 +1,6 @@
 ﻿using AMZN.Data;
 using AMZN.Data.Entities;
+using Microsoft.Data.SqlClient;
 using AMZN.Repositories.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,9 +21,28 @@ namespace AMZN.Repositories.Users
             return await _db.Users.AsNoTracking().AnyAsync(x => x.Email == email);
         }
 
+        public async Task<bool> TryChangeEmailAsync(User user, string email, CancellationToken ct)
+        {
+            user.Email = email;
+            try
+            {
+                await _db.SaveChangesAsync(ct);
+                return true;
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+            {
+                // Без Detach при повторной загрузке профиля EF вернёт тот же объект
+                // с адресом, который не удалось сохранить.
+                _db.Entry(user).State = EntityState.Detached;
+                return false;
+            }
+        }
+
         public async Task<User?> GetByEmailAsync(string email)
         {
-            return await _db.Users.FirstOrDefaultAsync(x => x.Email == email);
+            // При входе сверяем эти данные с повторным чтением под блокировкой.
+            // Если EF отслеживает пользователя, оба запроса могут вернуть один и тот же объект.
+            return await _db.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Email == email);
         }
 
         public async Task AddUserAsync(User user)
@@ -66,13 +86,6 @@ namespace AMZN.Repositories.Users
             return await _db.PaymentMethods.Where(x => x.UserId == user.Id).ToListAsync();
         }
         
-        public async Task DeletePaymentMethodAsync(PaymentMethod paymentMethod, User user)
-        {
-            _db.PaymentMethods.Remove(paymentMethod);
-            user.PaymentMethods.Remove(paymentMethod);
-            await _db.SaveChangesAsync();
-        }
-
         public void SetDefaultPaymentMethod(PaymentMethod paymentMethod, User user)
         {
             paymentMethod.IsDefault = true;
@@ -85,11 +98,6 @@ namespace AMZN.Repositories.Users
             }
         }
 
-        public async Task<PaymentMethod?> GetDefaultPaymentMethodAsync(User user)
-        {
-            return await _db.PaymentMethods.FirstOrDefaultAsync(x => x.UserId == user.Id && x.IsDefault);
-        }
-
         public async Task AddDeliveryAddressAsync(DeliveryAddress address, User user)
         {
             await _db.DeliveryAddresses.AddAsync(address);
@@ -100,13 +108,6 @@ namespace AMZN.Repositories.Users
         public async Task<List<DeliveryAddress>> GetUserDeliveryAddressesAsync(User user)
         {
             return await _db.DeliveryAddresses.Where(x => x.UserId == user.Id).ToListAsync();
-        }
-        
-        public async Task DeleteDeliveryAddressAsync(DeliveryAddress address, User user)
-        {
-            _db.DeliveryAddresses.Remove(address);
-            user.DeliveryAddresses.Remove(address);
-            await _db.SaveChangesAsync();
         }
         
         public void SetDefaultDeliveryAddress(DeliveryAddress address, User user)

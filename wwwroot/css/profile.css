@@ -65,12 +65,31 @@
 #profilePhone {
     gap: 10px;
 }
-#profileEditor {
+.profile-login {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.profile-login .action-button {
+    flex: none;
+    font-size: 14px;
+    min-height: 36px;
+    padding: 6px 13px;
+}
+.profile-modal .modal-content {
+    overflow-wrap: anywhere;
+    --bs-modal-inner-border-radius: calc(var(--bs-modal-border-radius) - var(--bs-modal-border-width));
+}
+.credential-editor .modal-content {
+    overflow: hidden;
+}
+.profile-modal {
     --bs-modal-width: 477px;
     --bs-modal-padding: 20px;
     --bs-modal-header-padding: 20px;
 }
-#profileEditor .modal-body, .profile-names {
+.profile-modal .modal-body, .profile-names {
     display: grid;
     gap: 18px;
 }
@@ -78,7 +97,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
 }
-#profileEditor .form-control {
+.profile-modal .form-control {
     background: var(--ui-bg);
     font-size: 15px;
 }
@@ -105,10 +124,10 @@
 #profileEditor input[type="tel"] {
     text-indent: 12px;
 }
-#profileEditor .modal-title {
+.profile-modal .modal-title {
     font-weight: 650;
 }
-#profileEditor .modal-footer .action-button {
+.profile-modal .modal-footer .action-button {
     font-size: 14px;
     min-height: 40px;
     padding: 9px 16px;
@@ -137,8 +156,8 @@
     .profile-identity h1 { font-size: 18px; }
     .profile-details { padding-inline: 14px; }
     .profile-details > div { grid-template-columns: 1fr; gap: 3px; padding: 12px 0; }
-    #profileEditor .form-control { font-size: 16px; }
-    #profileEditor .action-button { padding-inline: 12px; }
+    .profile-modal .form-control { font-size: 16px; }
+    .profile-modal .modal-footer .action-button { padding-inline: 10px; }
 }
 @media (max-width: 390px) {
     .profile-names { grid-template-columns: 1fr; }

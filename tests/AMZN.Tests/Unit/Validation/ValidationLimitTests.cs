@@ -64,6 +64,21 @@ public class ValidationLimitTests
         Assert.Equal(max, length.MaximumLength);
     }
 
+    // На регистрации и при смене пароля проверяем лимит BCrypt в байтах, а не в символах.
+    [Theory]
+    [InlineData(typeof(RegisterRequestDto), nameof(RegisterRequestDto.Password))]
+    [InlineData(typeof(UserSignUpFormModel), nameof(UserSignUpFormModel.Password))]
+    [InlineData(typeof(ChangePasswordRequestDto), nameof(ChangePasswordRequestDto.NewPassword))]
+    public void NewPasswords_AllowUpTo72Utf8Bytes(Type inputType, string field)
+    {
+        var context = new ValidationContext(Activator.CreateInstance(inputType)!) { MemberName = field };
+        // В UTF-8 буква «ї» занимает два байта. Вместе с четырьмя символами ASCII получаем ровно 72 байта.
+        string password = "Aa12" + new string('ї', 34);
+
+        Assert.True(Validator.TryValidateProperty(password, context, null));
+        Assert.False(Validator.TryValidateProperty(password + "1", context, null));
+    }
+
     // Формы и фильтры должны принимать цену ровно в миллион и отклонять превышение даже на цент.
     [Theory]
     [InlineData(typeof(ProductCreateFormModel), nameof(ProductCreateFormModel.Price))]

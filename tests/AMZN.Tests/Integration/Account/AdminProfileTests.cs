@@ -178,6 +178,76 @@ public class AdminProfileTests
         _users.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    // При неверном email или слишком коротком пароле открывается только отправленная
+    // форма. Введённый текущий пароль не должен попасть в HTML ответа.
+    [Theory]
+    [InlineData("Password", "Password.NewPassword", "short")]
+    [InlineData("Email", "Email.NewEmail", "invalid")]
+    public async Task InvalidCredentials_ReopenOnlySubmittedDialog(string editor, string field, string value)
+    {
+        using var server = CreateServer();
+        using var client = server.CreateClient();
+        var form = await OpenProfileAsync(client);
+        form[editor + ".CurrentPassword"] = "NeverEcho123";
+        form[field] = value;
+        using var response = await client.PostAsync(Url + "/" + editor, new FormUrlEncodedContent(form));
+        string html = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Single(Regex.Matches(html, "data-open=\"True\""));
+        Assert.Matches("id=\"change" + editor + "\"[^>]*data-open=\"True\"", html);
+        Assert.DoesNotContain("NeverEcho123", html);
+        AssertNoAuthCookies(response);
+    }
+
+    // Текущий пароль есть в обеих формах. Ошибка сервиса должна попасть только в отправленную форму.
+    [Theory]
+    [InlineData("Password")]
+    [InlineData("Email")]
+    public async Task WrongCurrentPassword_ShowsErrorInSubmittedDialog(string editor)
+    {
+        using var server = CreateServer();
+        using var client = server.CreateClient();
+        var form = await OpenProfileAsync(client);
+        form[editor + ".CurrentPassword"] = "Wrong1234";
+        form["Email.NewEmail"] = "new@example.test";
+        form["Password.NewPassword"] = form["Password.ConfirmNewPassword"] = "Another1234";
+
+        using var response = await client.PostAsync(Url + "/" + editor, new FormUrlEncodedContent(form));
+        string html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Single(Regex.Matches(html, "data-open=\"True\""));
+        Assert.Matches("id=\"change" + editor + "\"[^>]*data-open=\"True\"", html);
+        Assert.Contains("Current password is incorrect.", html);
+        Assert.DoesNotContain("Wrong1234", html);
+        AssertNoAuthCookies(response);
+    }
+
+    // После успешной смены данных входа браузер удаляет обе cookie и возвращается на страницу входа.
+    [Theory]
+    [InlineData("Password")]
+    [InlineData("Email")]
+    public async Task ChangeCredentials_SignsOut(string editor)
+    {
+        using var server = CreateServer();
+        using var client = server.CreateClient();
+        var form = await OpenProfileAsync(client);
+        form[editor + ".CurrentPassword"] = "Current1234";
+        form["Email.NewEmail"] = "new@example.test";
+        form["Password.NewPassword"] = form["Password.ConfirmNewPassword"] = "Another1234";
+        using var response = await client.PostAsync(Url + "/" + editor, new FormUrlEncodedContent(form));
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/", response.Headers.Location?.OriginalString);
+        var cookies = response.Headers.GetValues("Set-Cookie");
+        Assert.Contains(cookies, value => value.StartsWith("amzn_access=;"));
+        Assert.Contains(cookies, value => value.StartsWith("amzn_refresh=;"));
+        if (editor == "Email")
+            _users.Verify(x => x.TryChangeEmailAsync(_seller, "new@example.test", It.IsAny<CancellationToken>()), Times.Once);
+        else
+            Assert.Equal("updated-hash", _seller.PasswordHash);
+    }
+
+    // Для POST нужны оба значения с одной страницы: скрытое поле формы и antiforgery-cookie.
     private static async Task<Dictionary<string, string>> OpenProfileAsync(HttpClient client)
     {
         using var response = await client.GetAsync(Url);
@@ -228,8 +298,18 @@ public class AdminProfileTests
                 services.AddControllersWithViews().AddApplicationPart(typeof(AdminProfileController).Assembly);
                 services.AddSingleton(_users.Object);
                 services.AddSingleton(Mock.Of<IDeletedUserRepository>());
-                services.AddSingleton(Mock.Of<ITransactionManager>());
+                var transactions = new Mock<ITransactionManager>();
+                transactions.Setup(t => t.ExecuteAsync(It.IsAny<Func<Task<AccountChangeResult>>>()))
+                    .Returns((Func<Task<AccountChangeResult>> action) => action());
+                services.AddSingleton(transactions.Object);
                 services.AddScoped<AccountService>();
+                services.AddSingleton(Mock.Of<IUserRefreshTokenRepository>());
+                _users.Setup(x => x.GetByIdForUpdateAsync(_seller.Id)).ReturnsAsync(_seller);
+                _users.Setup(x => x.TryChangeEmailAsync(_seller, "new@example.test", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+                var hasher = new Mock<AMZN.Security.Passwords.IPasswordHasher>();
+                hasher.Setup(x => x.VerifyPassword("Current1234", It.IsAny<string>())).Returns(true);
+                hasher.Setup(x => x.HashPassword("Another1234")).Returns("updated-hash");
+                services.AddSingleton(hasher.Object);
                 services.AddSingleton<IJwtService>(new JwtService(config));
             })
             .Configure(app =>

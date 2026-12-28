@@ -17,25 +17,14 @@ dotnet tool install --global dotnet-ef --version 9.0.12
 
 ## 1. Configure the application
 
-Create `appsettings-Secrets.json` in the project root:
+Copy [the example](../appsettings-Secrets.example.json) in the project root.
+Skip this step if you already have a local file:
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=AMZN_DB;Trusted_Connection=True;TrustServerCertificate=True;",
-    "AzureStorage": ""
-  },
-  "Jwt": {
-    "Key": "<Base64-encoded random signing key>",
-    "Issuer": "AMZN",
-    "Audience": "AMZN.Client",
-    "ExpiresMinutes": 30,
-    "RefreshDays": 7
-  }
-}
+```powershell
+Copy-Item appsettings-Secrets.example.json appsettings-Secrets.json
 ```
 
-The SQL Server connection string above uses Windows LocalDB. Replace it with your own connection string if using another SQL Server instance.
+Edit only `appsettings-Secrets.json`. The example uses Windows LocalDB. Replace the connection string if using another SQL Server instance.
 
 `Jwt:Key` must contain at least 32 random bytes encoded as Base64. Generate a key in PowerShell:
 
@@ -49,7 +38,15 @@ $rng.Dispose()
 
 Copy the generated value into `Jwt:Key`.
 
-`appsettings-Secrets.json` is excluded from Git. Keep credentials and signing keys out of committed configuration files.
+`appsettings-Secrets.json` is excluded from Git and Publish. Never put real credentials in the example.
+
+### Optional demo sign-in
+
+The demo button signs in as the single account identified by `DemoAccount.UserId` in
+[DemoAccount.cs](../Security/DemoAccount.cs). It has admin access in the public demo.
+No password or environment variables are needed for this button.
+A fresh database has no matching account. Use normal registration instead.
+Never use the shared demo database or one-click access for real customer data.
 
 ## 2. Restore dependencies and apply migrations
 

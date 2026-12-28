@@ -1,7 +1,10 @@
 @using System.Globalization
+@using Microsoft.AspNetCore.Mvc.ModelBinding
 @model AMZN.Models.User.ProfilePage
 @{
     ViewData["Title"] = "My profile";
+    bool HasErrors(string prefix) => ViewData.ModelState.GetFieldValidationState(prefix) == ModelValidationState.Invalid;
+
     var profile = Model.Profile;
     var culture = CultureInfo.GetCultureInfo("en-US");
     var avatar = new AMZN.Models.User.UserAvatarModel(profile.FirstName, profile.LastName, profile.Email);
@@ -16,7 +19,7 @@
             <partial name="_UserAvatar" model="avatar" />
             <div>
                 <h1 id="profile-name">@avatar.FullName</h1>
-                <span>@profile.Email</span>
+                <span>@profile.Role</span>
             </div>
             <button class="action-button action-button--primary" type="button" data-bs-toggle="modal" data-bs-target="#profileEditor">
                 <svg class="icon icon--small" aria-hidden="true"><use href="#i-pencil" /></svg>
@@ -26,13 +29,28 @@
         <dl class="profile-details">
             <div><dt>Phone number</dt><dd id="profilePhone" data-number="@profile.PhoneNumber">@(profile.PhoneNumber ?? "Not set")</dd></div>
             <div><dt>Date of birth</dt><dd>@(profile.BirthDate?.ToString("MMM d, yyyy", culture) ?? "Not set")</dd></div>
-            <div><dt>Role</dt><dd>@profile.Role</dd></div>
             <div><dt>Member since</dt><dd>@profile.CreatedAt.ToString("MMM d, yyyy", culture)</dd></div>
+            <div>
+                <dt>Email</dt>
+                <dd class="profile-login">
+                    <span>@profile.Email</span>
+                    <button class="action-button action-button--secondary" type="button" data-bs-toggle="modal"
+                            data-bs-target="#changeEmail" aria-label="Change email">Change</button>
+                </dd>
+            </div>
+            <div>
+                <dt>Password</dt>
+                <dd class="profile-login">
+                    <span aria-label="Password set">••••••••</span>
+                    <button class="action-button action-button--secondary" type="button" data-bs-toggle="modal"
+                            data-bs-target="#changePassword" aria-label="Change password">Change</button>
+                </dd>
+            </div>
         </dl>
     </section>
 </div>
-<div class="modal fade" id="profileEditor" tabindex="-1" aria-labelledby="profileEditorTitle"
-     aria-hidden="true" data-open="@(!ViewData.ModelState.IsValid)">
+<div class="modal fade profile-modal" id="profileEditor" tabindex="-1" aria-labelledby="profileEditorTitle"
+     aria-hidden="true" data-open="@(HasErrors(nameof(Model.Form)))">
     <div class="modal-dialog modal-dialog-centered">
         <form asp-action="Edit" method="post" class="modal-content" novalidate>
             <div class="modal-header">
@@ -68,6 +86,80 @@
             <div class="modal-footer">
                 <button class="action-button action-button--secondary" type="button" data-bs-dismiss="modal">Cancel</button>
                 <button class="action-button action-button--primary" type="submit">Save changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal fade profile-modal credential-editor" id="changeEmail" tabindex="-1"
+     aria-labelledby="changeEmailTitle" aria-hidden="true" data-open="@(HasErrors(nameof(Model.Email)))">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="ChangeEmail" method="post" class="modal-content" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="changeEmailTitle">Change email</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-body-secondary">Current email: <strong class="text-body">@profile.Email</strong></div>
+                <div>
+                    <label asp-for="Email.NewEmail" class="form-label"></label>
+                    <input asp-for="Email.NewEmail" type="email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email.NewEmail" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Email.CurrentPassword" class="form-label"></label>
+                    <div class="auth-password">
+                        <input asp-for="Email.CurrentPassword" class="form-control" autocomplete="current-password" />
+                        <partial name="_PasswordToggle" model="Html.IdFor(m => m.Email.CurrentPassword)" />
+                    </div>
+                    <span asp-validation-for="Email.CurrentPassword" class="text-danger"></span>
+                </div>
+                <small class="text-body-secondary">You’ll need to sign in again after this change.</small>
+            </div>
+            <div class="modal-footer">
+                <button class="action-button action-button--secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="action-button action-button--primary" type="submit">Change email</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal fade profile-modal credential-editor" id="changePassword" tabindex="-1"
+     aria-labelledby="changePasswordTitle" aria-hidden="true" data-open="@(HasErrors(nameof(Model.Password)))">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="ChangePassword" method="post" class="modal-content" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="changePasswordTitle">Change password</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div>
+                    <label asp-for="Password.CurrentPassword" class="form-label"></label>
+                    <div class="auth-password">
+                        <input asp-for="Password.CurrentPassword" class="form-control" autocomplete="current-password" />
+                        <partial name="_PasswordToggle" model="Html.IdFor(m => m.Password.CurrentPassword)" />
+                    </div>
+                    <span asp-validation-for="Password.CurrentPassword" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Password.NewPassword" class="form-label"></label>
+                    <div class="auth-password">
+                        <input asp-for="Password.NewPassword" class="form-control" autocomplete="new-password" />
+                        <partial name="_PasswordToggle" model="Html.IdFor(m => m.Password.NewPassword)" />
+                    </div>
+                    <span asp-validation-for="Password.NewPassword" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Password.ConfirmNewPassword" class="form-label"></label>
+                    <div class="auth-password">
+                        <input asp-for="Password.ConfirmNewPassword" class="form-control" autocomplete="new-password" />
+                        <partial name="_PasswordToggle" model="Html.IdFor(m => m.Password.ConfirmNewPassword)" />
+                    </div>
+                    <span asp-validation-for="Password.ConfirmNewPassword" class="text-danger"></span>
+                </div>
+                <small class="text-body-secondary">You’ll need to sign in again after this change.</small>
+            </div>
+            <div class="modal-footer">
+                <button class="action-button action-button--secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="action-button action-button--primary" type="submit">Change password</button>
             </div>
         </form>
     </div>

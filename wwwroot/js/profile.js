@@ -1,4 +1,19 @@
 $(function () {
+    document.querySelectorAll(".credential-editor").forEach(modal => {
+        const form = modal.querySelector("form");
+        modal.addEventListener("shown.bs.modal", () => {
+            const field = form.querySelector(".input-validation-error") || form.querySelector(".form-control");
+            field.focus();
+        });
+        modal.addEventListener("hidden.bs.modal", () => {
+            // Bootstrap скрывает окно, но оставляет введённый пароль в поле.
+            form.querySelectorAll(".form-control").forEach(field => field.value = "");
+            $(form).validate().resetForm();
+            form.querySelectorAll("[data-valmsg-for]").forEach(span => span.replaceChildren());
+        });
+        if (modal.dataset.open === "True") bootstrap.Modal.getOrCreateInstance(modal).show();
+    });
+
     const editor = document.getElementById("profileEditor");
     const form = editor.querySelector("form");
     const input = form.querySelector("input[type=tel]");

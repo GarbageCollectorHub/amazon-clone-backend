@@ -23,12 +23,16 @@ namespace AMZN.Repositories.Users
         public async Task<UserRefreshToken?> GetValidByHashAsync(string tokenHash)
         {
             return await _db.UserRefreshTokens
-                .Include(x => x.User)
+                .AsNoTracking()
                 .FirstOrDefaultAsync(x =>
                     x.TokenHash == tokenHash &&
                     x.IsRevoked == false &&
                     x.ExpiresAt > DateTime.UtcNow);
         }
+
+        public Task RevokeAllAsync(Guid userId, CancellationToken ct) =>
+            _db.UserRefreshTokens.Where(x => x.UserId == userId && !x.IsRevoked)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.IsRevoked, true), ct);
 
         public async Task<bool> TryRevokeAsync(string tokenHash)
         {

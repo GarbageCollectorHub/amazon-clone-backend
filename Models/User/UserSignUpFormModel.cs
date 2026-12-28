@@ -25,6 +25,7 @@ public class UserSignUpFormModel
     [Required(ErrorMessage = "Password is required")]
     [StringLength(UserLimits.PasswordMaxLength, MinimumLength = UserLimits.PasswordMinLength, ErrorMessage = "Password must be between {2} and {1} characters")]
     [RegularExpression(UserLimits.PasswordPattern, ErrorMessage = ValidationMessages.PasswordFormat)]
+    [PasswordByteLength]
     public string Password { get; set; } = null!;
     
     [Required(ErrorMessage = "Password confirmation is required")]

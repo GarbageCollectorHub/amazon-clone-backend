@@ -240,6 +240,31 @@ public class AuthServiceTests
         });
     }
 
+    // Без демоаккаунта вход по кнопке возвращает 401, даже если в БД есть другой пользователь.
+    // После добавления записи с нужным ID токен получает именно этот аккаунт.
+    [LocalDbFact]
+    public Task DemoLogin_OnlyIssuesTokensForTheDedicatedAccount() => LocalDatabase.RunAsync(async db =>
+    {
+        var auth = CreateService(db);
+        await auth.RegisterAsync(Registration());
+        var error = await Assert.ThrowsAsync<ApiException>(() => auth.DemoLoginAsync());
+        Assert.Equal(401, error.StatusCode);
+        Assert.Equal(1, await db.UserRefreshTokens.CountAsync());
+
+        var demo = new User
+        {
+            Id = Guid.Parse("48af888c-64f3-4149-a660-fa0cbea2577e"), Role = UserRole.Admin,
+            Email = "changed@example.test", FirstName = "Demo", LastName = "User", PasswordHash = "unused"
+        };
+        db.Users.Add(demo);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var session = await auth.DemoLoginAsync();
+        Assert.NotEmpty(session.AccessToken);
+        Assert.True(await db.UserRefreshTokens.AnyAsync(t => t.UserId == demo.Id && !t.IsRevoked));
+    });
+
     private static async Task AssertInvalidAsync(AuthService auth, string token)
     {
         var error = await Assert.ThrowsAsync<ApiException>(() =>

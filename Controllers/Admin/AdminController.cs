@@ -78,22 +78,14 @@ public class AdminController : Controller
     [HttpPost]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.LoginPolicy)]
-    public async Task<IActionResult> DemoLogin([FromServices] IConfiguration configuration)
+    public async Task<IActionResult> DemoLogin()
     {
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToAction("Index", "AdminProducts");
 
-        string? email = configuration["DemoAccount:Email"];
-        string? password = configuration["DemoAccount:Password"];
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-        {
-            TempData["DemoLoginError"] = "The demo account is currently unavailable.";
-            return RedirectToAction("Index", "Home");
-        }
-
         try
         {
-            AuthResponseDto response = await _authService.LoginAsync(new LoginRequestDto { Email = email, Password = password });
+            AuthResponseDto response = await _authService.DemoLoginAsync();
             Response.SetAuthCookies(response);
             return RedirectToAction("Index", "AdminProducts");
         }

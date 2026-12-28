@@ -1,6 +1,7 @@
 using AMZN.Data.Entities;
 using AMZN.DTOs.Account;
 using AMZN.Repositories.Users;
+using AMZN.Security.Passwords;
 using AMZN.Services.Account;
 using AMZN.Shared.Transactions;
 using AMZN.Tests.Infrastructure;
@@ -33,7 +34,7 @@ public class ProfileTests
             db.ChangeTracker.Clear();
 
             var service = new AccountService(new UserRepository(db), new DeletedUserRepository(db),
-                new EfTransactionManager(db));
+                new EfTransactionManager(db), new PasswordHasher(), new UserRefreshTokenRepository(db));
             var request = new UpdateProfileRequestDto
             {
                 FirstName = "Li", LastName = "Chen", PhoneNumber = null, BirthDate = null
